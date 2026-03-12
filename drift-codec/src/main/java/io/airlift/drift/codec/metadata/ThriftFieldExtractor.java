@@ -35,8 +35,7 @@ public class ThriftFieldExtractor
     private final FieldKind fieldKind;
     private final Class<?> type;
 
-    public ThriftFieldExtractor(
-            short fieldId, String fieldName, FieldKind fieldKind, Field field, Type fieldType)
+    public ThriftFieldExtractor(short fieldId, String fieldName, FieldKind fieldKind, Field field, Type fieldType)
     {
         this.name = requireNonNull(fieldName, "name is null");
         this.field = requireNonNull(field, "field is null");
