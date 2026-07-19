@@ -38,16 +38,16 @@
         </dependency>
 
         <dependency>
-            <groupId>com.google.inject</groupId>
-            <artifactId>guice</artifactId>
-            <classifier>classes</classifier>
-            <optional>true</optional>
+            <groupId>io.airlift</groupId>
+            <artifactId>bytecode</artifactId>
         </dependency>
 
         <dependency>
             <groupId>io.airlift</groupId>
-            <artifactId>bytecode</artifactId>
+            <artifactId>zest</artifactId>
+            <optional>true</optional>
         </dependency>
+
         <dependency>
             <groupId>io.airlift.drift</groupId>
             <artifactId>drift-api</artifactId>
