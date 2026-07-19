@@ -15,7 +15,6 @@
  */
 package io.airlift.drift.idl.generator;
 
-import com.google.common.base.Joiner;
 import com.google.common.collect.ImmutableList;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.airlift.drift.annotations.ThriftField.Requiredness;
@@ -31,7 +30,9 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Stream;
 
 import static com.google.common.base.Strings.emptyToNull;
 import static com.google.common.collect.Streams.mapWithIndex;
@@ -77,12 +78,14 @@ public final class ThriftIdlRenderer
             List<ThriftStructMetadata> structs,
             List<ThriftServiceMetadata> services)
     {
-        return Joiner.on("\n").skipNulls().join(
-                renderNamespaces(namespaces),
-                renderIncludes(includes),
-                renderEnums(enums),
-                renderStructs(structs),
-                renderServices(services));
+        return Stream.of(
+                        renderNamespaces(namespaces),
+                        renderIncludes(includes),
+                        renderEnums(enums),
+                        renderStructs(structs),
+                        renderServices(services))
+                .filter(Objects::nonNull)
+                .collect(joining("\n"));
     }
 
     private static String renderNamespaces(Map<String, String> namespaces)
@@ -247,11 +250,11 @@ public final class ThriftIdlRenderer
 
     private static String renderParameters(String start, List<String> parameters)
     {
-        String joined = Joiner.on(", ").join(parameters) + ")";
+        String joined = String.join(", ", parameters) + ")";
         if ((start.length() + joined.length()) <= 80) {
             return start + joined;
         }
-        return start + "\n      " + Joiner.on(",\n      ").join(parameters) + ")";
+        return start + "\n      " + String.join(",\n      ", parameters) + ")";
     }
 
     private String typeName(ThriftType type)
