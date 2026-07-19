@@ -43,6 +43,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -51,7 +52,6 @@ import java.util.stream.IntStream;
 
 import static com.google.common.base.Ticker.systemTicker;
 import static com.google.common.collect.ImmutableList.toImmutableList;
-import static com.google.common.collect.Sets.newConcurrentHashSet;
 import static com.google.common.util.concurrent.Futures.immediateFailedFuture;
 import static com.google.common.util.concurrent.Futures.immediateFuture;
 import static io.airlift.drift.client.ExceptionClassification.HostStatus.DOWN;
@@ -297,7 +297,7 @@ public class TestDriftMethodInvocation
         TestingMethodInvocationStat stat = new TestingMethodInvocationStat();
         AtomicInteger attempts = new AtomicInteger();
         TestingAddressSelector addressSelector = new TestingAddressSelector(expectedRetries);
-        Set<Address> attemptedAddresses = newConcurrentHashSet();
+        Set<Address> attemptedAddresses = ConcurrentHashMap.newKeySet();
         MockMethodInvoker invoker = new MockMethodInvoker(request -> {
             attempts.getAndIncrement();
             attemptedAddresses.add(request.getAddress());

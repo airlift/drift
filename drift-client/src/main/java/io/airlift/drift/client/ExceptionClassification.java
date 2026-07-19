@@ -26,7 +26,7 @@ import java.util.function.Supplier;
 import java.util.stream.Collector;
 
 import static com.google.common.base.MoreObjects.toStringHelper;
-import static com.google.common.collect.Ordering.natural;
+import static com.google.common.collect.Comparators.max;
 import static io.airlift.drift.client.ExceptionClassification.HostStatus.NORMAL;
 import static java.util.Objects.requireNonNull;
 import static java.util.stream.Collector.Characteristics.CONCURRENT;
@@ -135,13 +135,13 @@ public final class ExceptionClassification
             public void add(ExceptionClassification classification)
             {
                 retry = mergeRetry(retry, classification.isRetry());
-                hostStatus = natural().max(hostStatus, classification.getHostStatus());
+                hostStatus = max(hostStatus, classification.getHostStatus());
             }
 
             public Accumulator add(Accumulator accumulation)
             {
                 retry = mergeRetry(retry, accumulation.retry);
-                hostStatus = natural().max(hostStatus, accumulation.hostStatus);
+                hostStatus = max(hostStatus, accumulation.hostStatus);
                 return this;
             }
 

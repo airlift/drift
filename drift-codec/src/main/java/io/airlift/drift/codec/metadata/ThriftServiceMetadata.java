@@ -16,7 +16,6 @@
 package io.airlift.drift.codec.metadata;
 
 import com.google.common.collect.Iterables;
-import com.google.common.collect.Ordering;
 import com.google.common.collect.TreeMultimap;
 import com.google.errorprone.annotations.Immutable;
 import io.airlift.drift.annotations.ThriftMethod;
@@ -34,6 +33,9 @@ import static io.airlift.drift.codec.metadata.ReflectionHelper.findAnnotatedMeth
 import static io.airlift.drift.codec.metadata.ReflectionHelper.getEffectiveClassAnnotations;
 import static io.airlift.drift.codec.metadata.ThriftCatalog.getMethodOrder;
 import static io.airlift.drift.codec.metadata.ThriftCatalog.getThriftDocumentation;
+import static java.util.Comparator.comparing;
+import static java.util.Comparator.naturalOrder;
+import static java.util.Comparator.nullsLast;
 import static java.util.Objects.requireNonNull;
 import static java.util.function.Function.identity;
 
@@ -67,8 +69,8 @@ public class ThriftServiceMetadata
         // A multimap from order to method name. Sorted by key (order), with nulls (i.e. no order) last.
         // Within each key, values (ThriftMethodMetadata) are sorted by method name.
         TreeMultimap<Integer, ThriftMethodMetadata> builder = TreeMultimap.create(
-                Ordering.natural().nullsLast(),
-                Ordering.natural().onResultOf(ThriftMethodMetadata::getName));
+                nullsLast(naturalOrder()),
+                comparing(ThriftMethodMetadata::getName));
         for (Method method : findAnnotatedMethods(serviceClass, ThriftMethod.class)) {
             if (method.isAnnotationPresent(ThriftMethod.class)) {
                 builder.put(getMethodOrder(method), new ThriftMethodMetadata(method, catalog));
