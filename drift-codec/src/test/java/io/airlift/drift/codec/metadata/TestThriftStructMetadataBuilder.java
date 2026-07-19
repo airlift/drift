@@ -24,6 +24,7 @@ import org.testng.annotations.Test;
 import java.lang.reflect.Type;
 import java.util.concurrent.locks.Lock;
 
+import static io.airlift.drift.annotations.ThriftField.Recursiveness;
 import static io.airlift.drift.annotations.ThriftField.Requiredness;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -327,4 +328,44 @@ public class TestThriftStructMetadataBuilder
 
     @ThriftStruct
     public static class NotFinalStruct {}
+
+    @Test
+    public void testRecursiveGetterOnly()
+    {
+        ThriftStructMetadata metadata = new ThriftStructMetadataBuilder(new ThriftCatalog(), RecursiveGetterOnly.class).build();
+        assertThat(metadata.getField(1).isRecursiveReference()).isTrue();
+    }
+
+    @ThriftStruct
+    public static final class RecursiveGetterOnly
+    {
+        @ThriftField(value = 1, isRecursive = Recursiveness.TRUE)
+        public RecursiveGetterOnly getChild()
+        {
+            return null;
+        }
+
+        @ThriftField
+        public void setChild(RecursiveGetterOnly child) {}
+    }
+
+    @Test
+    public void testRecursiveSetterOnly()
+    {
+        ThriftStructMetadata metadata = new ThriftStructMetadataBuilder(new ThriftCatalog(), RecursiveSetterOnly.class).build();
+        assertThat(metadata.getField(1).isRecursiveReference()).isTrue();
+    }
+
+    @ThriftStruct
+    public static final class RecursiveSetterOnly
+    {
+        @ThriftField(value = 1)
+        public RecursiveSetterOnly getChild()
+        {
+            return null;
+        }
+
+        @ThriftField(isRecursive = Recursiveness.TRUE)
+        public void setChild(RecursiveSetterOnly child) {}
+    }
 }

@@ -54,42 +54,26 @@ final class LegacyApacheThriftTesterUtil
 
     private static int logThrift(HostAndPort address, List<LogEntry> messages, List<MethodInvocationFilter> filters, Transport transportType, Protocol protocolType, boolean secure)
     {
-        if (!filters.isEmpty()) {
+        if (!filters.isEmpty() || transportType == Transport.HEADER || protocolType == Protocol.FB_COMPACT) {
             return 0;
         }
 
-        TTransportFactory transportFactory;
-        switch (transportType) {
-            case UNFRAMED:
-                transportFactory = new TTransportFactory();
-                break;
-            case FRAMED:
-                transportFactory = new TFramedTransport.Factory();
-                break;
-            case HEADER:
-                return 0;
-            default:
-                throw new IllegalArgumentException("Unsupported transport " + transportType);
-        }
+        TTransportFactory transportFactory = switch (transportType) {
+            case UNFRAMED -> new TTransportFactory();
+            case FRAMED -> new TFramedTransport.Factory();
+            case HEADER -> throw new AssertionError();
+        };
 
         try (TSocket socket = createClientSocket(secure, address)) {
             if (!socket.isOpen()) {
                 socket.open();
             }
             TTransport transport = transportFactory.getTransport(socket);
-            TProtocol protocol;
-            switch (protocolType) {
-                case BINARY:
-                    protocol = new TBinaryProtocol(transport);
-                    break;
-                case COMPACT:
-                    protocol = new TCompactProtocol(transport);
-                    break;
-                case FB_COMPACT:
-                    return 0;
-                default:
-                    throw new IllegalArgumentException("Unsupported protocol " + protocolType);
-            }
+            TProtocol protocol = switch (protocolType) {
+                case BINARY -> new TBinaryProtocol(transport);
+                case COMPACT -> new TCompactProtocol(transport);
+                case FB_COMPACT -> throw new AssertionError();
+            };
 
             assertEquals(new scribe.Client(protocol).Log(messages), ResultCode.OK);
         }
