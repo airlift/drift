@@ -18,6 +18,7 @@ package io.airlift.drift.transport.netty.server;
 import com.google.common.base.Splitter;
 import com.google.common.collect.ImmutableList;
 import io.airlift.configuration.Config;
+import io.airlift.configuration.ConfigDescription;
 import io.airlift.units.DataSize;
 import io.airlift.units.Duration;
 import io.airlift.units.MaxDataSize;
@@ -27,6 +28,7 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 
 import java.io.File;
+import java.net.InetAddress;
 import java.util.List;
 
 import static io.airlift.units.DataSize.Unit.MEGABYTE;
@@ -38,6 +40,7 @@ public class DriftNettyServerConfig
 {
     private static final int DEFAULT_WORKER_THREAD_COUNT = Runtime.getRuntime().availableProcessors() * 2;
 
+    private InetAddress bindAddress;
     private int port;
     private int acceptBacklog = 1024;
     private int ioThreadCount = 3;
@@ -56,6 +59,25 @@ public class DriftNettyServerConfig
     private Duration sessionTimeout = new Duration(1, DAYS);
 
     private boolean assumeClientsSupportOutOfOrderResponses = true;
+
+    public InetAddress getBindAddress()
+    {
+        return bindAddress;
+    }
+
+    public DriftNettyServerConfig setBindAddress(InetAddress bindAddress)
+    {
+        this.bindAddress = bindAddress;
+        return this;
+    }
+
+    @Config("thrift.server.bind-address")
+    @ConfigDescription("IP address to bind the server to (defaults to all interfaces)")
+    public DriftNettyServerConfig setBindAddress(String bindAddress)
+    {
+        this.bindAddress = (bindAddress == null) ? null : InetAddress.ofLiteral(bindAddress);
+        return this;
+    }
 
     @Min(0)
     @Max(65535)

@@ -30,11 +30,13 @@ import io.netty.channel.socket.nio.NioServerSocketChannel;
 import io.netty.handler.ssl.SslContext;
 import io.netty.util.concurrent.Future;
 
+import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Supplier;
 
+import static com.google.common.base.Preconditions.checkState;
 import static io.airlift.concurrent.Threads.threadsNamed;
 import static io.airlift.drift.transport.netty.ssl.SslContextFactory.createSslContextFactory;
 import static io.netty.channel.ChannelOption.ALLOCATOR;
@@ -47,12 +49,13 @@ public class DriftNettyServerTransport
         implements ServerTransport
 {
     private final ServerBootstrap bootstrap;
+    private final InetAddress bindAddress;
     private final int port;
 
     private final EventLoopGroup ioGroup;
     private final EventLoopGroup workerGroup;
 
-    private Channel channel;
+    private volatile Channel channel;
 
     private final AtomicBoolean running = new AtomicBoolean();
 
@@ -66,6 +69,7 @@ public class DriftNettyServerTransport
     {
         requireNonNull(methodInvoker, "methodInvoker is null");
         requireNonNull(config, "config is null");
+        this.bindAddress = config.getBindAddress();
         this.port = config.getPort();
 
         ioGroup = new MultiThreadIoEventLoopGroup(config.getIoThreadCount(), threadsNamed("drift-server-io-%s"), NioIoHandler.newFactory());
@@ -116,7 +120,7 @@ public class DriftNettyServerTransport
         }
 
         try {
-            channel = bootstrap.bind(port).sync().channel();
+            channel = bootstrap.bind(new InetSocketAddress(bindAddress, port)).sync().channel();
         }
         catch (InterruptedException e) {
             Thread.currentThread().interrupt();
@@ -124,15 +128,25 @@ public class DriftNettyServerTransport
         }
     }
 
+    public InetSocketAddress getLocalAddress()
+    {
+        Channel channel = this.channel;
+        checkState(channel != null, "Server transport is not started");
+        InetSocketAddress localAddress = (InetSocketAddress) channel.localAddress();
+        checkState(localAddress != null, "Server transport is not bound");
+        return localAddress;
+    }
+
     public int getPort()
     {
-        return ((InetSocketAddress) channel.localAddress()).getPort();
+        return getLocalAddress().getPort();
     }
 
     @Override
     public void shutdown()
     {
         try {
+            Channel channel = this.channel;
             if (channel != null) {
                 await(channel.close());
             }
