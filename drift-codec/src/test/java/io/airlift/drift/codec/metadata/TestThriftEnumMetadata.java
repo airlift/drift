@@ -20,12 +20,13 @@ import io.airlift.drift.annotations.ThriftEnum;
 import io.airlift.drift.annotations.ThriftEnumUnknownValue;
 import io.airlift.drift.annotations.ThriftEnumValue;
 import io.airlift.drift.codec.Letter;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Test;
 
 import java.util.Optional;
 
 import static io.airlift.drift.codec.metadata.ThriftEnumMetadataBuilder.thriftEnumMetadata;
-import static org.testng.Assert.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 public class TestThriftEnumMetadata
 {
@@ -33,53 +34,65 @@ public class TestThriftEnumMetadata
     public void testValid()
     {
         ThriftEnumMetadata<Letter> metadata = thriftEnumMetadata(Letter.class);
-        assertEquals(metadata.getEnumClass(), Letter.class);
-        assertEquals(metadata.getEnumName(), "Letter");
-        assertEquals(metadata.getByEnumConstant(), ImmutableMap.<Letter, Integer>builder()
-                .put(Letter.A, 65)
-                .put(Letter.B, 66)
-                .put(Letter.C, 67)
-                .put(Letter.D, 68)
-                .put(Letter.UNKNOWN, -1)
-                .build());
-        assertEquals(metadata.getByEnumValue(), ImmutableMap.<Integer, Letter>builder()
-                .put(65, Letter.A)
-                .put(66, Letter.B)
-                .put(67, Letter.C)
-                .put(68, Letter.D)
-                .put(-1, Letter.UNKNOWN)
-                .build());
-        assertEquals(metadata.getUnknownEnumConstant(), Optional.of(Letter.UNKNOWN));
+        assertThat(metadata.getEnumClass()).isEqualTo(Letter.class);
+        assertThat(metadata.getEnumName()).isEqualTo("Letter");
+        assertThat(metadata.getByEnumConstant())
+                .isEqualTo(ImmutableMap.<Letter, Integer>builder()
+                        .put(Letter.A, 65)
+                        .put(Letter.B, 66)
+                        .put(Letter.C, 67)
+                        .put(Letter.D, 68)
+                        .put(Letter.UNKNOWN, -1)
+                        .build());
+        assertThat(metadata.getByEnumValue())
+                .isEqualTo(ImmutableMap.<Integer, Letter>builder()
+                        .put(65, Letter.A)
+                        .put(66, Letter.B)
+                        .put(67, Letter.C)
+                        .put(68, Letter.D)
+                        .put(-1, Letter.UNKNOWN)
+                        .build());
+        assertThat(metadata.getUnknownEnumConstant()).isEqualTo(Optional.of(Letter.UNKNOWN));
     }
 
-    @Test(expectedExceptions = IllegalArgumentException.class, expectedExceptionsMessageRegExp = "Enum class .*MissingEnumAnnotation is not annotated with @ThriftEnum")
+    @Test
     public void testMissingEnumAnnotation()
     {
-        thriftEnumMetadata(MissingEnumAnnotation.class);
+        assertThatThrownBy(() -> thriftEnumMetadata(MissingEnumAnnotation.class))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageMatching("Enum class .*MissingEnumAnnotation is not annotated with @ThriftEnum");
     }
 
-    @Test(expectedExceptions = IllegalArgumentException.class, expectedExceptionsMessageRegExp = "Enum class .*MissingValueMethod must have a method annotated with @ThriftEnumValue")
+    @Test
     public void testMissingValueMethod()
     {
-        thriftEnumMetadata(MissingValueMethod.class);
+        assertThatThrownBy(() -> thriftEnumMetadata(MissingValueMethod.class))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageMatching("Enum class .*MissingValueMethod must have a method annotated with @ThriftEnumValue");
     }
 
-    @Test(expectedExceptions = IllegalArgumentException.class, expectedExceptionsMessageRegExp = "Enum class .*MultipleValueMethods has multiple methods annotated with @ThriftEnumValue")
+    @Test
     public void testMultipleValueMethods()
     {
-        thriftEnumMetadata(MultipleValueMethods.class);
+        assertThatThrownBy(() -> thriftEnumMetadata(MultipleValueMethods.class))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageMatching("Enum class .*MultipleValueMethods has multiple methods annotated with @ThriftEnumValue");
     }
 
-    @Test(expectedExceptions = IllegalArgumentException.class, expectedExceptionsMessageRegExp = "Enum class .*DuplicateValues returned duplicate enum values: 42")
+    @Test
     public void testDuplicateValues()
     {
-        thriftEnumMetadata(DuplicateValues.class);
+        assertThatThrownBy(() -> thriftEnumMetadata(DuplicateValues.class))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageMatching("Enum class .*DuplicateValues returned duplicate enum values: 42");
     }
 
-    @Test(expectedExceptions = IllegalArgumentException.class, expectedExceptionsMessageRegExp = "Enum class .*MultipleUnknownValues has multiple constants annotated with @ThriftEnumUnknownValue")
+    @Test
     public void testMultipleUnknownValues()
     {
-        thriftEnumMetadata(MultipleUnknownValues.class);
+        assertThatThrownBy(() -> thriftEnumMetadata(MultipleUnknownValues.class))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageMatching("Enum class .*MultipleUnknownValues has multiple constants annotated with @ThriftEnumUnknownValue");
     }
 
     public enum MissingEnumAnnotation

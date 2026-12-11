@@ -33,7 +33,7 @@ import io.airlift.drift.codec.ThriftCodecManager;
 import io.airlift.drift.server.TestingServerTransport.State;
 import io.airlift.drift.server.stats.MethodInvocationStatsFactory;
 import io.airlift.drift.transport.server.ServerTransportFactory;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Test;
 
 import java.util.Optional;
 import java.util.concurrent.ExecutionException;
@@ -45,11 +45,8 @@ import static com.google.common.util.concurrent.MoreExecutors.directExecutor;
 import static com.google.inject.multibindings.OptionalBinder.newOptionalBinder;
 import static io.airlift.drift.server.TestingInvocationTarget.combineTestingInvocationTarget;
 import static io.airlift.drift.server.guice.DriftServerBinder.driftServerBinder;
-import static org.testng.Assert.assertEquals;
-import static org.testng.Assert.assertNotNull;
-import static org.testng.Assert.assertSame;
-import static org.testng.Assert.assertTrue;
-import static org.testng.Assert.fail;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.fail;
 
 public class TestDriftServer
 {
@@ -69,16 +66,16 @@ public class TestDriftServer
                 ImmutableSet.of());
 
         TestingServerTransport serverTransport = serverTransportFactory.getServerTransport();
-        assertNotNull(serverTransport);
-        assertEquals(serverTransport.getState(), State.NOT_STARTED);
+        assertThat(serverTransport).isNotNull();
+        assertThat(serverTransport.getState()).isEqualTo(State.NOT_STARTED);
 
         driftServer.start();
-        assertEquals(serverTransport.getState(), State.RUNNING);
+        assertThat(serverTransport.getState()).isEqualTo(State.RUNNING);
 
         testServer(resultsSupplier, testService, statsFactory, serverTransport);
 
         driftServer.shutdown();
-        assertEquals(serverTransport.getState(), State.SHUTDOWN);
+        assertThat(serverTransport.getState()).isEqualTo(State.SHUTDOWN);
     }
 
     @Test
@@ -101,16 +98,16 @@ public class TestDriftServer
                 ImmutableSet.of(passThroughFilter, shortCircuitFilter));
 
         TestingServerTransport serverTransport = serverTransportFactory.getServerTransport();
-        assertNotNull(serverTransport);
-        assertEquals(serverTransport.getState(), State.NOT_STARTED);
+        assertThat(serverTransport).isNotNull();
+        assertThat(serverTransport.getState()).isEqualTo(State.NOT_STARTED);
 
         driftServer.start();
-        assertEquals(serverTransport.getState(), State.RUNNING);
+        assertThat(serverTransport.getState()).isEqualTo(State.RUNNING);
 
         testServer(resultsSupplier, combineTestingInvocationTarget(passThroughFilter, shortCircuitFilter), statsFactory, serverTransport);
 
         driftServer.shutdown();
-        assertEquals(serverTransport.getState(), State.SHUTDOWN);
+        assertThat(serverTransport.getState()).isEqualTo(State.SHUTDOWN);
     }
 
     @Test
@@ -137,7 +134,7 @@ public class TestDriftServer
                     .initialize();
             lifeCycleManager = injector.getInstance(LifeCycleManager.class);
 
-            assertEquals(serverTransportFactory.getServerTransport().getState(), State.RUNNING);
+            assertThat(serverTransportFactory.getServerTransport().getState()).isEqualTo(State.RUNNING);
 
             testServer(resultsSupplier, testService, statsFactory, serverTransportFactory.getServerTransport());
         }
@@ -154,7 +151,7 @@ public class TestDriftServer
             }
         }
 
-        assertEquals(serverTransportFactory.getServerTransport().getState(), State.SHUTDOWN);
+        assertThat(serverTransportFactory.getServerTransport().getState()).isEqualTo(State.SHUTDOWN);
     }
 
     @Test
@@ -186,7 +183,7 @@ public class TestDriftServer
                     .initialize();
             lifeCycleManager = injector.getInstance(LifeCycleManager.class);
 
-            assertEquals(serverTransportFactory.getServerTransport().getState(), State.RUNNING);
+            assertThat(serverTransportFactory.getServerTransport().getState()).isEqualTo(State.RUNNING);
 
             testServer(resultsSupplier, combineTestingInvocationTarget(passThroughFilter, shortCircuitFilter), statsFactory, serverTransportFactory.getServerTransport());
         }
@@ -203,7 +200,7 @@ public class TestDriftServer
             }
         }
 
-        assertEquals(serverTransportFactory.getServerTransport().getState(), State.SHUTDOWN);
+        assertThat(serverTransportFactory.getServerTransport().getState()).isEqualTo(State.SHUTDOWN);
     }
 
     private static void testServer(
@@ -241,8 +238,8 @@ public class TestDriftServer
         String expectedResult = "result " + invocationId;
         resultsSupplier.setSuccessResult(expectedResult);
         ListenableFuture<Object> result = serverTransport.invoke("test", ImmutableMap.of(), ImmutableMap.of((short) 1, invocationId, (short) 2, "normal"));
-        assertTrue(result.isDone());
-        assertEquals(getDone(result), expectedResult);
+        assertThat(result.isDone()).isTrue();
+        assertThat(getDone(result)).isEqualTo(expectedResult);
         invocationTarget.assertInvocation("test", invocationId, "normal");
         testStat.assertSuccess();
 
@@ -252,8 +249,8 @@ public class TestDriftServer
         expectedResult = "async " + expectedResult;
         resultsSupplier.setSuccessResult(expectedResult);
         ListenableFuture<Object> asyncResult = serverTransport.invoke("testAsync", ImmutableMap.of(), ImmutableMap.of((short) 1, invocationId, (short) 2, "async"));
-        assertTrue(asyncResult.isDone());
-        assertEquals(getDone(asyncResult), expectedResult);
+        assertThat(asyncResult.isDone()).isTrue();
+        assertThat(getDone(asyncResult)).isEqualTo(expectedResult);
         invocationTarget.assertInvocation("testAsync", invocationId, "async");
         testAsyncStat.assertSuccess();
     }
@@ -273,13 +270,13 @@ public class TestDriftServer
         int invocationId = ThreadLocalRandom.current().nextInt();
         resultsSupplier.setFailedResult(testException);
         ListenableFuture<Object> result = serverTransport.invoke("test", ImmutableMap.of(), ImmutableMap.of((short) 1, invocationId, (short) 2, name));
-        assertTrue(result.isDone());
+        assertThat(result.isDone()).isTrue();
         try {
             getDone(result);
             fail("expected exception");
         }
         catch (ExecutionException e) {
-            assertSame(e.getCause(), testException);
+            assertThat(e.getCause()).isSameAs(testException);
         }
         invocationTarget.assertInvocation("test", invocationId, name);
         testStat.assertFailure();
@@ -290,13 +287,13 @@ public class TestDriftServer
         invocationId = ThreadLocalRandom.current().nextInt();
         resultsSupplier.setFailedResult(testException);
         ListenableFuture<Object> asyncResult = serverTransport.invoke("testAsync", ImmutableMap.of(), ImmutableMap.of((short) 1, invocationId, (short) 2, name));
-        assertTrue(asyncResult.isDone());
+        assertThat(asyncResult.isDone()).isTrue();
         try {
             getDone(result);
             fail("expected exception");
         }
         catch (ExecutionException e) {
-            assertSame(e.getCause(), testException);
+            assertThat(e.getCause()).isSameAs(testException);
         }
         invocationTarget.assertInvocation("testAsync", invocationId, name);
         testAsyncStat.assertFailure();
@@ -348,9 +345,9 @@ public class TestDriftServer
         @Override
         public void assertInvocation(String expectedMethodName, int expectedId, String expectedName)
         {
-            assertEquals(methodName, expectedMethodName);
-            assertEquals(id, expectedId);
-            assertEquals(name, expectedName);
+            assertThat(methodName).isEqualTo(expectedMethodName);
+            assertThat(id).isEqualTo(expectedId);
+            assertThat(name).isEqualTo(expectedName);
         }
     }
 

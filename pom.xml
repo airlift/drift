@@ -114,7 +114,19 @@
 
             <dependency>
                 <groupId>io.airlift</groupId>
+                <artifactId>junit-extensions</artifactId>
+                <version>2</version>
+            </dependency>
+
+            <dependency>
+                <groupId>io.airlift</groupId>
                 <artifactId>log</artifactId>
+                <version>${dep.airlift.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>io.airlift</groupId>
+                <artifactId>log-manager</artifactId>
                 <version>${dep.airlift.version}</version>
             </dependency>
 
@@ -312,6 +324,7 @@
                     <configuration>
                         <systemPropertyVariables>
                             <io.netty.leakDetection.level>PARANOID</io.netty.leakDetection.level>
+                            <junit.jupiter.extensions.autodetection.enabled>true</junit.jupiter.extensions.autodetection.enabled>
                         </systemPropertyVariables>
                     </configuration>
                 </plugin>

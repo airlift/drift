@@ -16,11 +16,11 @@
 package io.airlift.drift.protocol;
 
 import io.airlift.drift.TException;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Test;
 
 import java.util.function.Function;
 
-import static org.testng.Assert.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 
 public class TestProtocol
 {
@@ -39,6 +39,6 @@ public class TestProtocol
         TTransport transport = new TMemoryBuffer(0);
         TProtocol protocol = factory.apply(transport);
         protocol.writeFloat(123.45f);
-        assertEquals(protocol.readFloat(), 123.45f);
+        assertThat(protocol.readFloat()).isEqualTo(123.45f);
     }
 }

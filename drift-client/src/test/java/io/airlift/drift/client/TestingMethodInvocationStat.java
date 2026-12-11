@@ -22,8 +22,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 
 import static com.google.common.util.concurrent.MoreExecutors.directExecutor;
-import static org.testng.Assert.assertEquals;
-import static org.testng.Assert.assertNotEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 
 public class TestingMethodInvocationStat
         implements MethodInvocationStat
@@ -45,29 +44,34 @@ public class TestingMethodInvocationStat
 
     public void assertSuccess(int expectedRetries)
     {
-        assertEquals(invocations.get(), expectedRetries + 1);
-        assertEquals(successes.get(), 1);
-        assertEquals(failures.get(), expectedRetries);
-        assertEquals(retries.get(), expectedRetries);
-        assertNotEquals(lastStartTime.get(), 0);
+        assertThat(invocations.get()).isEqualTo(expectedRetries + 1);
+        assertThat(successes.get()).isEqualTo(1);
+        assertThat(failures.get()).isEqualTo(expectedRetries);
+        assertThat(retries.get()).isEqualTo(expectedRetries);
+        assertThat(lastStartTime.get()).isNotEqualTo(0);
     }
 
     public void assertFailure(int expectedRetries)
     {
-        assertEquals(invocations.get(), expectedRetries + 1);
-        assertEquals(successes.get(), 0);
-        assertEquals(failures.get(), expectedRetries + 1);
-        assertEquals(retries.get(), expectedRetries);
-        assertNotEquals(lastStartTime.get(), 0);
+        assertThat(invocations.get()).isEqualTo(expectedRetries + 1);
+        assertThat(successes.get()).isEqualTo(0);
+        assertThat(failures.get()).isEqualTo(expectedRetries + 1);
+        assertThat(retries.get()).isEqualTo(expectedRetries);
+        assertThat(lastStartTime.get()).isNotEqualTo(0);
     }
 
     public void assertNoHostsAvailable(int expectedRetries)
     {
-        assertEquals(invocations.get(), expectedRetries);
-        assertEquals(successes.get(), 0);
-        assertEquals(failures.get(), expectedRetries);
-        assertEquals(retries.get(), 0);
-        assertNotEquals(lastStartTime.get(), 0);
+        assertThat(invocations.get()).isEqualTo(expectedRetries);
+        assertThat(successes.get()).isEqualTo(0);
+        assertThat(failures.get()).isEqualTo(expectedRetries);
+        assertThat(retries.get()).isEqualTo(0);
+        if (expectedRetries > 0) {
+            assertThat(lastStartTime.get()).isNotEqualTo(0);
+        }
+        else {
+            assertThat(lastStartTime.get()).isEqualTo(0);
+        }
     }
 
     @Override

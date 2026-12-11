@@ -33,7 +33,7 @@ import org.apache.thrift.transport.TServerSocket;
 import org.apache.thrift.transport.TTransportException;
 import org.apache.thrift.transport.TTransportFactory;
 import org.apache.thrift.transport.layered.TFramedTransport;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Test;
 
 import javax.net.ssl.SSLContext;
 import javax.net.ssl.SSLServerSocket;
@@ -50,12 +50,12 @@ import static io.airlift.drift.integration.LegacyApacheThriftTesterUtil.legacyAp
 import static io.airlift.drift.transport.netty.codec.Protocol.FB_COMPACT;
 import static io.airlift.drift.transport.netty.codec.Transport.HEADER;
 import static java.util.Collections.nCopies;
-import static org.testng.Assert.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 
 public class TestClientsWithApacheServer
 {
     @Test
-    public static void testApacheServer()
+    public void testApacheServer()
             throws Exception
     {
         testApacheServer(ImmutableList.of());
@@ -94,7 +94,7 @@ public class TestClientsWithApacheServer
             }
         }
 
-        assertEquals(scribeService.getMessages(), newArrayList(concat(nCopies(invocationCount, MESSAGES))));
+        assertThat(scribeService.getMessages()).isEqualTo(newArrayList(concat(nCopies(invocationCount, MESSAGES))));
 
         return invocationCount;
     }

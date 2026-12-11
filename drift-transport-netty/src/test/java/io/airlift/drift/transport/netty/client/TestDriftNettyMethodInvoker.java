@@ -69,7 +69,7 @@ import org.apache.thrift.transport.TServerSocket;
 import org.apache.thrift.transport.TSocket;
 import org.apache.thrift.transport.TTransportFactory;
 import org.apache.thrift.transport.layered.TFramedTransport;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Map;
@@ -93,8 +93,7 @@ import static java.util.Collections.nCopies;
 import static java.util.concurrent.Executors.newSingleThreadScheduledExecutor;
 import static java.util.concurrent.TimeUnit.MILLISECONDS;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.testng.Assert.assertEquals;
-import static org.testng.Assert.fail;
+import static org.assertj.core.api.Assertions.fail;
 
 public class TestDriftNettyMethodInvoker
 {
@@ -129,7 +128,7 @@ public class TestDriftNettyMethodInvoker
         TProcessor processor = new scribe.Processor<>(scribeService);
 
         List<LogEntry> expectedMessages = testProcessor(processor);
-        assertEquals(scribeService.getMessages(), expectedMessages);
+        assertThat(scribeService.getMessages()).isEqualTo(expectedMessages);
     }
 
     private static List<LogEntry> testProcessor(TProcessor processor)
@@ -180,7 +179,7 @@ public class TestDriftNettyMethodInvoker
     {
         TestServerMethodInvoker methodInvoker = new TestServerMethodInvoker();
         List<DriftLogEntry> expectedMessages = testMethodInvoker(methodInvoker);
-        assertEquals(ImmutableList.copyOf(methodInvoker.getMessages()), expectedMessages);
+        assertThat(ImmutableList.copyOf(methodInvoker.getMessages())).isEqualTo(expectedMessages);
     }
 
     private static List<DriftLogEntry> testMethodInvoker(ServerMethodInvoker methodInvoker)
@@ -232,14 +231,14 @@ public class TestDriftNettyMethodInvoker
             try {
                 TProtocol tp = protocolFactory.getProtocol(framingFactory.getTransport(socket));
                 Client client = new Client(tp);
-                assertEquals(client.Log(messages), ResultCode.OK);
+                assertThat(client.Log(messages)).isEqualTo(ResultCode.OK);
 
                 try {
                     client.Log(ImmutableList.of(new LogEntry("exception", "test")));
                     fail("Expected exception");
                 }
                 catch (org.apache.thrift.TApplicationException e) {
-                    assertEquals(e.getType(), org.apache.thrift.TApplicationException.UNSUPPORTED_CLIENT_TYPE);
+                    assertThat(e.getType()).isEqualTo(org.apache.thrift.TApplicationException.UNSUPPORTED_CLIENT_TYPE);
                 }
             }
             finally {
@@ -279,7 +278,7 @@ public class TestDriftNettyMethodInvoker
                         futureResult.setException(exception);
                     }
                 });
-                assertEquals(futureResult.get(), ResultCode.OK);
+                assertThat(futureResult.get()).isEqualTo(ResultCode.OK);
             }
             finally {
                 asyncClientManager.stop();
@@ -305,18 +304,18 @@ public class TestDriftNettyMethodInvoker
             MethodInvoker methodInvoker = methodInvokerFactory.createMethodInvoker(null);
 
             ListenableFuture<Object> future = methodInvoker.invoke(new InvokeRequest(LOG_METHOD_METADATA, () -> address, ImmutableMap.of(), ImmutableList.of(entries)));
-            assertEquals(future.get(), DRIFT_OK);
+            assertThat(future.get()).isEqualTo(DRIFT_OK);
 
             try {
                 future = methodInvoker.invoke(new InvokeRequest(LOG_METHOD_METADATA, () -> address, ImmutableMap.of(), ImmutableList.of(ImmutableList.of(new DriftLogEntry("exception", "test")))));
-                assertEquals(future.get(), DRIFT_OK);
+                assertThat(future.get()).isEqualTo(DRIFT_OK);
                 fail("Expected exception");
             }
             catch (ExecutionException e) {
                 Throwable cause = e.getCause();
                 assertThat(cause).isInstanceOf(TApplicationException.class);
                 TApplicationException applicationException = (TApplicationException) cause;
-                assertEquals(applicationException.getTypeValue(), UNSUPPORTED_CLIENT_TYPE.getType());
+                assertThat(applicationException.getTypeValue()).isEqualTo(UNSUPPORTED_CLIENT_TYPE.getType());
             }
             return 1;
         }
@@ -363,7 +362,7 @@ public class TestDriftNettyMethodInvoker
         }
         catch (ExecutionException e) {
             assertThat(e.getCause()).isInstanceOf(io.airlift.drift.TException.class);
-            assertEquals(e.getCause().getMessage(), "Invocation response future did not complete after 41.00ms");
+            assertThat(e.getCause().getMessage()).isEqualTo("Invocation response future did not complete after 41.00ms");
         }
         finally {
             executor.shutdown();
@@ -396,10 +395,10 @@ public class TestDriftNettyMethodInvoker
                     true);
 
             ListenableFuture<Object> future = methodInvoker.invoke(new InvokeRequest(methodMetadata, () -> address, ImmutableMap.of(), ImmutableList.of(Optional.of(entries))));
-            assertEquals(future.get(), DRIFT_OK);
+            assertThat(future.get()).isEqualTo(DRIFT_OK);
 
             future = methodInvoker.invoke(new InvokeRequest(methodMetadata, () -> address, ImmutableMap.of(), ImmutableList.of(Optional.empty())));
-            assertEquals(future.get(), DRIFT_OK);
+            assertThat(future.get()).isEqualTo(DRIFT_OK);
 
             try {
                 future = methodInvoker.invoke(new InvokeRequest(
@@ -407,13 +406,13 @@ public class TestDriftNettyMethodInvoker
                         () -> address,
                         ImmutableMap.of(),
                         ImmutableList.of(Optional.of(ImmutableList.of(new DriftLogEntry("exception", "test"))))));
-                assertEquals(future.get(), DRIFT_OK);
+                assertThat(future.get()).isEqualTo(DRIFT_OK);
             }
             catch (ExecutionException e) {
                 Throwable cause = e.getCause();
                 assertThat(cause).isInstanceOf(io.airlift.drift.TApplicationException.class);
                 io.airlift.drift.TApplicationException applicationException = (io.airlift.drift.TApplicationException) cause;
-                assertEquals(applicationException.getTypeValue(), UNSUPPORTED_CLIENT_TYPE.getType());
+                assertThat(applicationException.getTypeValue()).isEqualTo(UNSUPPORTED_CLIENT_TYPE.getType());
             }
             return 1;
         }

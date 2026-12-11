@@ -21,13 +21,13 @@ import com.google.inject.TypeLiteral;
 import io.airlift.bootstrap.Bootstrap;
 import io.airlift.drift.transport.client.DriftClientConfig;
 import io.airlift.drift.transport.client.MethodInvokerFactory;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Test;
 
 import java.lang.annotation.Annotation;
 
 import static com.google.inject.name.Names.named;
 import static io.airlift.configuration.ConfigBinder.configBinder;
-import static org.testng.Assert.assertNotNull;
+import static org.assertj.core.api.Assertions.assertThat;
 
 public class TestDriftNettyClientModule
 {
@@ -44,8 +44,8 @@ public class TestDriftNettyClientModule
                 .doNotInitializeLogging()
                 .initialize();
 
-        assertNotNull(injector.getInstance(Key.get(new TypeLiteral<MethodInvokerFactory<Annotation>>() {})));
-        assertNotNull(injector.getInstance(Key.get(DriftClientConfig.class, clientAnnotation)));
-        assertNotNull(injector.getInstance(Key.get(DriftNettyClientConfig.class, clientAnnotation)));
+        assertThat(injector.getInstance(Key.get(new TypeLiteral<MethodInvokerFactory<Annotation>>() {}))).isNotNull();
+        assertThat(injector.getInstance(Key.get(DriftClientConfig.class, clientAnnotation))).isNotNull();
+        assertThat(injector.getInstance(Key.get(DriftNettyClientConfig.class, clientAnnotation))).isNotNull();
     }
 }

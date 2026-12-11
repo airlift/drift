@@ -17,15 +17,14 @@ package io.airlift.drift.client;
 
 import io.airlift.drift.transport.client.DriftApplicationException;
 import io.airlift.drift.transport.client.DriftClientConfig;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Test;
 
 import java.util.Optional;
 
 import static io.airlift.drift.client.ExceptionClassification.HostStatus.NORMAL;
 import static io.airlift.drift.client.ExceptionClassification.HostStatus.OVERLOADED;
 import static io.airlift.drift.client.ExceptionClassification.NORMAL_EXCEPTION;
-import static org.testng.Assert.assertEquals;
-import static org.testng.Assert.assertSame;
+import static org.assertj.core.api.Assertions.assertThat;
 
 public class TestRetryPolicy
 {
@@ -39,29 +38,29 @@ public class TestRetryPolicy
             }
             return NORMAL_EXCEPTION;
         });
-        assertSame(policy.classifyException(new DriftApplicationException(new TestingUserException(), Optional.empty()), true), overloaded);
-        assertSame(policy.classifyException(new TestingUserException(), true), overloaded);
+        assertThat(policy.classifyException(new DriftApplicationException(new TestingUserException(), Optional.empty()), true)).isSameAs(overloaded);
+        assertThat(policy.classifyException(new TestingUserException(), true)).isSameAs(overloaded);
     }
 
     @Test
     public void testProvidedResult()
     {
         // classifier has precedence over provided result
-        assertEquals(classify(Optional.of(true), Optional.of(false)), Optional.of(true));
-        assertEquals(classify(Optional.of(false), Optional.of(true)), Optional.of(false));
+        assertThat(classify(Optional.of(true), Optional.of(false))).isEqualTo(Optional.of(true));
+        assertThat(classify(Optional.of(false), Optional.of(true))).isEqualTo(Optional.of(false));
 
         // both set to same
-        assertEquals(classify(Optional.of(true), Optional.of(true)), Optional.of(true));
-        assertEquals(classify(Optional.of(false), Optional.of(false)), Optional.of(false));
+        assertThat(classify(Optional.of(true), Optional.of(true))).isEqualTo(Optional.of(true));
+        assertThat(classify(Optional.of(false), Optional.of(false))).isEqualTo(Optional.of(false));
 
         // only one set
-        assertEquals(classify(Optional.empty(), Optional.of(true)), Optional.of(true));
-        assertEquals(classify(Optional.empty(), Optional.of(false)), Optional.of(false));
-        assertEquals(classify(Optional.of(true), Optional.empty()), Optional.of(true));
-        assertEquals(classify(Optional.of(false), Optional.empty()), Optional.of(false));
+        assertThat(classify(Optional.empty(), Optional.of(true))).isEqualTo(Optional.of(true));
+        assertThat(classify(Optional.empty(), Optional.of(false))).isEqualTo(Optional.of(false));
+        assertThat(classify(Optional.of(true), Optional.empty())).isEqualTo(Optional.of(true));
+        assertThat(classify(Optional.of(false), Optional.empty())).isEqualTo(Optional.of(false));
 
         // neither set
-        assertEquals(classify(Optional.empty(), Optional.empty()), Optional.empty());
+        assertThat(classify(Optional.empty(), Optional.empty())).isEqualTo(Optional.empty());
     }
 
     private static Optional<Boolean> classify(Optional<Boolean> classifierResult, Optional<Boolean> providedResult)

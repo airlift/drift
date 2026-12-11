@@ -15,14 +15,18 @@
  */
 package io.airlift.drift.codec.metadata;
 
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 public class TestThriftCatalog
 {
-    @Test(expectedExceptions = IllegalArgumentException.class, expectedExceptionsMessageRegExp = "Class .*NotEnum is not an enum")
+    @Test
     public void testEnumMetadataForNonEnum()
     {
-        new ThriftCatalog().getThriftEnumMetadata(NotEnum.class);
+        assertThatThrownBy(() -> new ThriftCatalog().getThriftEnumMetadata(NotEnum.class))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageMatching("Class .*NotEnum is not an enum");
     }
 
     public static class NotEnum {}

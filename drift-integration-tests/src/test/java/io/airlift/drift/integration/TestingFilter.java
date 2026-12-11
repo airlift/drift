@@ -23,7 +23,7 @@ import io.airlift.drift.transport.client.MethodInvoker;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static com.google.common.util.concurrent.MoreExecutors.directExecutor;
-import static org.testng.Assert.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 
 class TestingFilter
         implements MethodInvocationFilter
@@ -42,7 +42,7 @@ class TestingFilter
 
     public void assertCounts(int invocationCount)
     {
-        assertEquals(requestCount.get(), invocationCount, "requestCount");
-        assertEquals(replyCount.get(), invocationCount, "replyCount");
+        assertThat(requestCount.get()).describedAs("requestCount").isEqualTo(invocationCount);
+        assertThat(replyCount.get()).describedAs("replyCount").isEqualTo(invocationCount);
     }
 }

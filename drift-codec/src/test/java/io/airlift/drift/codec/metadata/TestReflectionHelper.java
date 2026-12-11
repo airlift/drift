@@ -17,10 +17,10 @@ package io.airlift.drift.codec.metadata;
 
 import com.google.common.collect.ImmutableList;
 import io.airlift.drift.annotations.ThriftField;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Test;
 
 import static io.airlift.drift.codec.metadata.ReflectionHelper.extractParameterNames;
-import static org.testng.Assert.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 
 public class TestReflectionHelper
 {
@@ -28,9 +28,8 @@ public class TestReflectionHelper
     public void testExtractParameterNamesNoAnnotations()
             throws Exception
     {
-        assertEquals(
-                extractParameterNames(getClass().getDeclaredMethod("noAnnotations", String.class, String.class, String.class)),
-                ImmutableList.of("a", "b", "c"));
+        assertThat(extractParameterNames(getClass().getDeclaredMethod("noAnnotations", String.class, String.class, String.class)))
+                .isEqualTo(ImmutableList.of("a", "b", "c"));
     }
 
     private static void noAnnotations(String a, String b, String c) {}
@@ -39,9 +38,8 @@ public class TestReflectionHelper
     public void testExtractParameterNamesThriftFieldAnnotation()
             throws Exception
     {
-        assertEquals(
-                extractParameterNames(getClass().getDeclaredMethod("thriftFieldAnnotation", String.class, String.class, String.class)),
-                ImmutableList.of("a", "b", "c"));
+        assertThat(extractParameterNames(getClass().getDeclaredMethod("thriftFieldAnnotation", String.class, String.class, String.class)))
+                .isEqualTo(ImmutableList.of("a", "b", "c"));
     }
 
     private static void thriftFieldAnnotation(
@@ -54,9 +52,8 @@ public class TestReflectionHelper
     public void testExtractParameterNamesMixedThriftFieldAnnotation()
             throws Exception
     {
-        assertEquals(
-                extractParameterNames(getClass().getDeclaredMethod("mixedThriftFieldAnnotation", String.class, String.class, String.class)),
-                ImmutableList.of("a", "b", "c"));
+        assertThat(extractParameterNames(getClass().getDeclaredMethod("mixedThriftFieldAnnotation", String.class, String.class, String.class)))
+                .isEqualTo(ImmutableList.of("a", "b", "c"));
     }
 
     private static void mixedThriftFieldAnnotation(

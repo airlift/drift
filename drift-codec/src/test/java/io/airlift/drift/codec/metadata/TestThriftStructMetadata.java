@@ -26,7 +26,7 @@ import io.airlift.drift.codec.idlannotations.BeanWithOneIdlAnnotationMapForField
 import io.airlift.drift.codec.idlannotations.ExceptionWithIdlAnnotations;
 import io.airlift.drift.codec.idlannotations.StructWithIdlAnnotations;
 import io.airlift.drift.codec.idlannotations.UnionWithIdlAnnotations;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Type;
 import java.util.Map;
@@ -34,10 +34,7 @@ import java.util.Map;
 import static io.airlift.drift.codec.metadata.ThriftStructMetadata.MetadataType.STRUCT;
 import static io.airlift.drift.codec.metadata.ThriftStructMetadata.MetadataType.UNION;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.testng.Assert.assertEquals;
-import static org.testng.Assert.assertFalse;
-import static org.testng.Assert.assertNotNull;
-import static org.testng.Assert.assertTrue;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 public class TestThriftStructMetadata
 {
@@ -58,16 +55,16 @@ public class TestThriftStructMetadata
         ThriftInjection injection = metadata.getField(id).getInjections().get(0);
         assertThat(injection).isNotNull().isInstanceOf(ThriftFieldInjection.class);
         ThriftFieldInjection fieldInjection = (ThriftFieldInjection) injection;
-        assertEquals(fieldInjection.getField().getName(), name);
+        assertThat(fieldInjection.getField().getName()).isEqualTo(name);
     }
 
     private void verifyFieldExtraction(ThriftStructMetadata metadata, int id, String name)
     {
-        assertTrue(metadata.getField(id).getExtraction().isPresent());
+        assertThat(metadata.getField(id).getExtraction().isPresent()).isTrue();
         ThriftExtraction extraction = metadata.getField(id).getExtraction().get();
         assertThat(extraction).isInstanceOf(ThriftFieldExtractor.class);
         ThriftFieldExtractor fieldExtractor = (ThriftFieldExtractor) extraction;
-        assertEquals(fieldExtractor.getField().getName(), name);
+        assertThat(fieldExtractor.getField().getName()).isEqualTo(name);
     }
 
     @Test
@@ -86,19 +83,19 @@ public class TestThriftStructMetadata
         ThriftInjection injection = metadata.getField(id).getInjections().get(0);
         assertThat(injection).isNotNull().isInstanceOf(ThriftParameterInjection.class);
         ThriftParameterInjection parameterInjection = (ThriftParameterInjection) injection;
-        assertEquals(parameterInjection.getId(), id);
-        assertEquals(parameterInjection.getName(), name);
-        assertEquals(parameterInjection.getParameterIndex(), parameterIndex);
+        assertThat(parameterInjection.getId()).isEqualTo((short) id);
+        assertThat(parameterInjection.getName()).isEqualTo(name);
+        assertThat(parameterInjection.getParameterIndex()).isEqualTo(parameterIndex);
     }
 
     private void verifyMethodExtraction(ThriftStructMetadata metadata, int id, String name, String methodName)
     {
-        assertTrue(metadata.getField(id).getExtraction().isPresent());
+        assertThat(metadata.getField(id).getExtraction().isPresent()).isTrue();
         ThriftExtraction extraction = metadata.getField(id).getExtraction().get();
         assertThat(extraction).isInstanceOf(ThriftMethodExtractor.class);
         ThriftMethodExtractor methodExtractor = (ThriftMethodExtractor) extraction;
-        assertEquals(methodExtractor.getMethod().getName(), methodName);
-        assertEquals(methodExtractor.getName(), name);
+        assertThat(methodExtractor.getMethod().getName()).isEqualTo(methodName);
+        assertThat(methodExtractor.getName()).isEqualTo(name);
     }
 
     @Test
@@ -141,9 +138,9 @@ public class TestThriftStructMetadata
         // Single field with IDL annotation map on getter, but not on setter: should be okay
         ThriftStructMetadata metadata = testStructMetadataBuild(BeanWithOneIdlAnnotationMapForField.class, 0, 1);
         Map<String, String> idlAnnotations = metadata.getField(2).getIdlAnnotations();
-        assertEquals(idlAnnotations.size(), 2);
-        assertEquals(idlAnnotations.get("testkey1"), "testvalue1");
-        assertEquals(idlAnnotations.get("testkey2"), "testvalue2");
+        assertThat(idlAnnotations.size()).isEqualTo(2);
+        assertThat(idlAnnotations.get("testkey1")).isEqualTo("testvalue1");
+        assertThat(idlAnnotations.get("testkey2")).isEqualTo("testvalue2");
     }
 
     @Test
@@ -153,17 +150,17 @@ public class TestThriftStructMetadata
         // Single field with matching IDL annotation maps on setter vs getter: should be okay
         ThriftStructMetadata metadata = testStructMetadataBuild(BeanWithMatchingIdlAnnotationsMapsForField.class, 0, 1);
         Map<String, String> idlAnnotations = metadata.getField(2).getIdlAnnotations();
-        assertEquals(idlAnnotations.size(), 2);
-        assertEquals(idlAnnotations.get("testkey1"), "testvalue1");
-        assertEquals(idlAnnotations.get("testkey2"), "testvalue2");
+        assertThat(idlAnnotations.size()).isEqualTo(2);
+        assertThat(idlAnnotations.get("testkey1")).isEqualTo("testvalue1");
+        assertThat(idlAnnotations.get("testkey2")).isEqualTo("testvalue2");
     }
 
-    @Test(expectedExceptions = MetadataErrorException.class)
+    @Test
     public void testFieldWithConflictingIdlAnnotationMap()
-            throws Exception
     {
         // Single field with conflicting IDL annotation maps on setter vs getter: should fail
-        testStructMetadataBuild(BeanWIthConflictingIdlAnnotationMapsForField.class, 0, 1);
+        assertThatThrownBy(() -> testStructMetadataBuild(BeanWIthConflictingIdlAnnotationMapsForField.class, 0, 1))
+                .isInstanceOf(MetadataErrorException.class);
     }
 
     @Test
@@ -172,9 +169,9 @@ public class TestThriftStructMetadata
     {
         ThriftStructMetadata metadata = testStructMetadataBuild(StructWithIdlAnnotations.class, 0, 0);
         Map<String, String> idlAnnotations = metadata.getIdlAnnotations();
-        assertEquals(idlAnnotations.size(), 2);
-        assertEquals(idlAnnotations.get("testkey1"), "testvalue1");
-        assertEquals(idlAnnotations.get("testkey2"), "testvalue2");
+        assertThat(idlAnnotations.size()).isEqualTo(2);
+        assertThat(idlAnnotations.get("testkey1")).isEqualTo("testvalue1");
+        assertThat(idlAnnotations.get("testkey2")).isEqualTo("testvalue2");
     }
 
     @Test
@@ -183,9 +180,9 @@ public class TestThriftStructMetadata
     {
         ThriftStructMetadata metadata = testUnionMetadataBuild(UnionWithIdlAnnotations.class, 0, 2);
         Map<String, String> idlAnnotations = metadata.getIdlAnnotations();
-        assertEquals(idlAnnotations.size(), 2);
-        assertEquals(idlAnnotations.get("testkey1"), "testvalue1");
-        assertEquals(idlAnnotations.get("testkey2"), "testvalue2");
+        assertThat(idlAnnotations.size()).isEqualTo(2);
+        assertThat(idlAnnotations.get("testkey1")).isEqualTo("testvalue1");
+        assertThat(idlAnnotations.get("testkey2")).isEqualTo("testvalue2");
     }
 
     @Test
@@ -194,8 +191,8 @@ public class TestThriftStructMetadata
     {
         ThriftStructMetadata metadata = testStructMetadataBuild(ExceptionWithIdlAnnotations.class, 2, 0);
         Map<String, String> idlAnnotations = metadata.getIdlAnnotations();
-        assertEquals(idlAnnotations.size(), 1);
-        assertEquals(idlAnnotations.get("message"), "message");
+        assertThat(idlAnnotations.size()).isEqualTo(1);
+        assertThat(idlAnnotations.get("message")).isEqualTo("message");
     }
 
     private ThriftStructMetadata testStructMetadataBuild(Class<?> structClass, int expectedConstructorParameters, int expectedMethodInjections)
@@ -226,17 +223,17 @@ public class TestThriftStructMetadata
             throws Exception
     {
         ThriftStructMetadata metadata = buildMetadata(structClass, metadataBuilderType);
-        assertNotNull(metadata);
-        assertTrue(UNION == metadata.getMetadataType() || STRUCT == metadata.getMetadataType());
+        assertThat(metadata).isNotNull();
+        assertThat(UNION == metadata.getMetadataType() || STRUCT == metadata.getMetadataType()).isTrue();
 
         verifyField(metadata, 1, "message");
         verifyField(metadata, 2, "type");
 
         ThriftConstructorInjection constructorInjection = metadata.getConstructorInjection().get();
-        assertNotNull(constructorInjection);
-        assertEquals(constructorInjection.getParameters().size(), expectedConstructorParameters);
+        assertThat(constructorInjection).isNotNull();
+        assertThat(constructorInjection.getParameters().size()).isEqualTo(expectedConstructorParameters);
 
-        assertEquals(metadata.getMethodInjections().size(), expectedMethodInjections);
+        assertThat(metadata.getMethodInjections().size()).isEqualTo(expectedMethodInjections);
 
         return metadata;
     }
@@ -248,11 +245,11 @@ public class TestThriftStructMetadata
         AbstractThriftMetadataBuilder builder =
                 metadataBuilderType.getConstructor(ThriftCatalog.class, Type.class)
                         .newInstance(catalog, structClass);
-        assertNotNull(builder);
+        assertThat(builder).isNotNull();
 
-        assertNotNull(builder.getMetadataErrors());
+        assertThat(builder.getMetadataErrors()).isNotNull();
         builder.getMetadataErrors().throwIfHasErrors();
-        assertEquals(builder.getMetadataErrors().getWarnings().size(), 0);
+        assertThat(builder.getMetadataErrors().getWarnings().size()).isEqualTo(0);
 
         return builder.build();
     }
@@ -260,21 +257,21 @@ public class TestThriftStructMetadata
     private void verifyField(ThriftStructMetadata metadata, int id, String name)
     {
         ThriftFieldMetadata messageField = metadata.getField(id);
-        assertNotNull(messageField, "field '" + name + "' is null");
-        assertEquals(messageField.getId(), id);
-        assertEquals(messageField.getName(), name);
-        assertFalse(messageField.isReadOnly());
-        assertFalse(messageField.isWriteOnly());
+        assertThat(messageField).describedAs("field '" + name + "' is null").isNotNull();
+        assertThat(messageField.getId()).isEqualTo((short) id);
+        assertThat(messageField.getName()).isEqualTo(name);
+        assertThat(messageField.isReadOnly()).isFalse();
+        assertThat(messageField.isWriteOnly()).isFalse();
 
-        assertTrue(messageField.getExtraction().isPresent());
+        assertThat(messageField.getExtraction().isPresent()).isTrue();
         ThriftExtraction extraction = messageField.getExtraction().get();
-        assertEquals(extraction.getId(), id);
-        assertEquals(extraction.getName(), name);
+        assertThat(extraction.getId()).isEqualTo((short) id);
+        assertThat(extraction.getName()).isEqualTo(name);
 
-        assertNotNull(messageField.getInjections());
-        assertEquals(messageField.getInjections().size(), 1);
+        assertThat(messageField.getInjections()).isNotNull();
+        assertThat(messageField.getInjections().size()).isEqualTo(1);
         ThriftInjection injection = messageField.getInjections().get(0);
-        assertEquals(injection.getId(), id);
-        assertEquals(injection.getName(), name);
+        assertThat(injection.getId()).isEqualTo((short) id);
+        assertThat(injection.getName()).isEqualTo(name);
     }
 }

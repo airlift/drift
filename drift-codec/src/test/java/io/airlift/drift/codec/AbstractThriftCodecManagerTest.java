@@ -50,8 +50,8 @@ import io.airlift.drift.protocol.TFacebookCompactProtocol;
 import io.airlift.drift.protocol.TMemoryBuffer;
 import io.airlift.drift.protocol.TProtocol;
 import io.airlift.drift.protocol.TTransport;
-import org.testng.annotations.BeforeMethod;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Type;
 import java.nio.ByteBuffer;
@@ -66,8 +66,8 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
-import static org.testng.Assert.assertEquals;
-import static org.testng.Assert.assertNotNull;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 public abstract class AbstractThriftCodecManagerTest
 {
@@ -78,7 +78,7 @@ public abstract class AbstractThriftCodecManagerTest
 
     protected abstract ThriftCodecManager createWriteCodecManager();
 
-    @BeforeMethod
+    @BeforeEach
     protected void setUp()
     {
         readCodecManager = createReadCodecManager();
@@ -237,8 +237,8 @@ public abstract class AbstractThriftCodecManagerTest
         ThriftCatalog catalog = readCodecManager.getCatalog();
         ThriftType thriftType = catalog.getThriftType(BonkConstructorNameOverride.class);
         ThriftStructMetadata structMetadata = thriftType.getStructMetadata();
-        assertEquals(structMetadata.getField(1).getName(), "myMessage");
-        assertEquals(structMetadata.getField(2).getName(), "myType");
+        assertThat(structMetadata.getField(1).getName()).isEqualTo("myMessage");
+        assertThat(structMetadata.getField(2).getName()).isEqualTo("myType");
 
         BonkConstructorNameOverride bonk = new BonkConstructorNameOverride("message", 42);
         testRoundTripSerialize(bonk);
@@ -574,9 +574,8 @@ public abstract class AbstractThriftCodecManagerTest
         testRoundTripSerialize(recursiveObject);
     }
 
-    @Test(expectedExceptions = IllegalArgumentException.class)
+    @Test
     public void testRecursiveStructWithoutRecursiveAnnotation()
-            throws Exception
     {
         WithoutRecursiveAnnotation recursiveObject = new WithoutRecursiveAnnotation();
         recursiveObject.data = "parent";
@@ -584,7 +583,8 @@ public abstract class AbstractThriftCodecManagerTest
         recursiveObject.child.data = "child";
         recursiveObject.child.child = new WithoutRecursiveAnnotation();
         recursiveObject.child.child.data = "grandchild";
-        testRoundTripSerialize(recursiveObject);
+        assertThatThrownBy(() -> testRoundTripSerialize(recursiveObject))
+                .isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
@@ -707,18 +707,18 @@ public abstract class AbstractThriftCodecManagerTest
 
     private void assertAllFieldsSet(IsSetBean isSetBean, boolean expected)
     {
-        assertEquals(isSetBean.isBooleanSet(), expected);
-        assertEquals(isSetBean.isByteSet(), expected);
-        assertEquals(isSetBean.isShortSet(), expected);
-        assertEquals(isSetBean.isIntegerSet(), expected);
-        assertEquals(isSetBean.isLongSet(), expected);
-        assertEquals(isSetBean.isDoubleSet(), expected);
-        assertEquals(isSetBean.isStringSet(), expected);
-        assertEquals(isSetBean.isStructSet(), expected);
-        assertEquals(isSetBean.isSetSet(), expected);
-        assertEquals(isSetBean.isListSet(), expected);
-        assertEquals(isSetBean.isMapSet(), expected);
-        assertEquals(!ByteBuffer.wrap("empty".getBytes(UTF_8)).equals(isSetBean.field), expected);
+        assertThat(isSetBean.isBooleanSet()).isEqualTo(expected);
+        assertThat(isSetBean.isByteSet()).isEqualTo(expected);
+        assertThat(isSetBean.isShortSet()).isEqualTo(expected);
+        assertThat(isSetBean.isIntegerSet()).isEqualTo(expected);
+        assertThat(isSetBean.isLongSet()).isEqualTo(expected);
+        assertThat(isSetBean.isDoubleSet()).isEqualTo(expected);
+        assertThat(isSetBean.isStringSet()).isEqualTo(expected);
+        assertThat(isSetBean.isStructSet()).isEqualTo(expected);
+        assertThat(isSetBean.isSetSet()).isEqualTo(expected);
+        assertThat(isSetBean.isListSet()).isEqualTo(expected);
+        assertThat(isSetBean.isMapSet()).isEqualTo(expected);
+        assertThat(!ByteBuffer.wrap("empty".getBytes(UTF_8)).equals(isSetBean.field)).isEqualTo(expected);
     }
 
     private <T> void testRoundTripSerialize(T value)
@@ -781,19 +781,19 @@ public abstract class AbstractThriftCodecManagerTest
     {
         ThriftCatalog readCatalog = readCodecManager.getCatalog();
         ThriftStructMetadata readMetadata = readCatalog.getThriftStructMetadata(structType);
-        assertNotNull(readMetadata);
+        assertThat(readMetadata).isNotNull();
 
         ThriftCatalog writeCatalog = writeCodecManager.getCatalog();
         ThriftStructMetadata writeMetadata = writeCatalog.getThriftStructMetadata(structType);
-        assertNotNull(writeMetadata);
+        assertThat(writeMetadata).isNotNull();
 
         TMemoryBuffer transport = new TMemoryBuffer(10 * 1024);
         TProtocol protocol = protocolFactory.apply(transport);
         writeCodec.write(structInstance, protocol);
 
         T copy = readCodec.read(protocol);
-        assertNotNull(copy);
-        assertEquals(copy, structInstance);
+        assertThat(copy).isNotNull();
+        assertThat(copy).isEqualTo(structInstance);
 
         return copy;
     }

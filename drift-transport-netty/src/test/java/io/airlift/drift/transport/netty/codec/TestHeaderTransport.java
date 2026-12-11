@@ -24,7 +24,7 @@ import io.airlift.drift.transport.netty.buffer.TestingPooledByteBufAllocator;
 import io.airlift.drift.transport.netty.ssl.TChannelBufferOutputTransport;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.ByteBufAllocator;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Test;
 
 import java.util.Optional;
 
@@ -34,7 +34,7 @@ import static io.airlift.drift.transport.netty.codec.HeaderTransport.tryDecodeFr
 import static io.airlift.drift.transport.netty.codec.Protocol.BINARY;
 import static io.airlift.drift.transport.netty.codec.Protocol.FB_COMPACT;
 import static io.airlift.drift.transport.netty.codec.Transport.HEADER;
-import static org.testng.Assert.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 
 public class TestHeaderTransport
 {
@@ -66,7 +66,7 @@ public class TestHeaderTransport
     private static void assertDecodeFrameInfo(ByteBuf message, Optional<FrameInfo> frameInfo)
     {
         try {
-            assertEquals(tryDecodeFrameInfo(message), frameInfo);
+            assertThat(tryDecodeFrameInfo(message)).isEqualTo(frameInfo);
         }
         finally {
             message.release();

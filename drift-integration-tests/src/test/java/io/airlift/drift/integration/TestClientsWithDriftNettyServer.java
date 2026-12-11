@@ -31,7 +31,7 @@ import io.airlift.drift.transport.netty.codec.Transport;
 import io.airlift.drift.transport.netty.server.DriftNettyServerConfig;
 import io.airlift.drift.transport.netty.server.DriftNettyServerTransport;
 import io.airlift.drift.transport.netty.server.DriftNettyServerTransportFactory;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -46,7 +46,7 @@ import static io.airlift.drift.integration.DriftNettyTesterUtil.driftNettyTestCl
 import static io.airlift.drift.integration.LegacyApacheThriftTesterUtil.legacyApacheThriftTestClients;
 import static io.airlift.drift.transport.netty.codec.Transport.HEADER;
 import static java.util.Collections.nCopies;
-import static org.testng.Assert.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 
 public class TestClientsWithDriftNettyServer
 {
@@ -95,8 +95,10 @@ public class TestClientsWithDriftNettyServer
             }
         });
 
-        assertEquals(scribeService.getMessages(), newArrayList(concat(nCopies(invocationCount.get(), DRIFT_MESSAGES))));
-        assertEquals(scribeService.getHeaders(), newArrayList(nCopies(headerInvocationCount.get(), HEADER_VALUE)));
+        assertThat(scribeService.getMessages())
+                .isEqualTo(newArrayList(concat(nCopies(invocationCount.get(), DRIFT_MESSAGES))));
+        assertThat(scribeService.getHeaders())
+                .isEqualTo(newArrayList(nCopies(headerInvocationCount.get(), HEADER_VALUE)));
 
         return invocationCount.get();
     }

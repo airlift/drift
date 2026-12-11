@@ -19,7 +19,7 @@ import com.google.common.reflect.TypeToken;
 import io.airlift.drift.annotations.ThriftConstructor;
 import io.airlift.drift.annotations.ThriftField;
 import io.airlift.drift.annotations.ThriftStruct;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Type;
 import java.util.concurrent.locks.Lock;
@@ -27,6 +27,7 @@ import java.util.concurrent.locks.Lock;
 import static io.airlift.drift.annotations.ThriftField.Recursiveness;
 import static io.airlift.drift.annotations.ThriftField.Requiredness;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 public class TestThriftStructMetadataBuilder
 {
@@ -241,12 +242,13 @@ public class TestThriftStructMetadataBuilder
         }
     }
 
-    @Test(expectedExceptions = MetadataErrorException.class)
+    @Test
     public void testGenericBuilderForNonGenericStruct()
     {
         Type structType = new TypeToken<NonGenericStruct>() {}.getType();
         ThriftStructMetadataBuilder builder = new ThriftStructMetadataBuilder(new ThriftCatalog(), structType);
-        builder.build();
+        assertThatThrownBy(builder::build)
+                .isInstanceOf(MetadataErrorException.class);
     }
 
     @ThriftStruct(builder = NonGenericStruct.GenericBuilder.class)

@@ -39,7 +39,7 @@ import io.airlift.drift.protocol.TTransportException;
 import io.airlift.drift.transport.client.DriftClientConfig;
 import io.airlift.drift.transport.client.InvokeRequest;
 import io.airlift.drift.transport.client.MethodInvokerFactory;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Test;
 
 import java.lang.annotation.Annotation;
 import java.lang.annotation.Retention;
@@ -66,11 +66,8 @@ import static java.lang.annotation.ElementType.FIELD;
 import static java.lang.annotation.ElementType.METHOD;
 import static java.lang.annotation.ElementType.PARAMETER;
 import static java.lang.annotation.RetentionPolicy.RUNTIME;
-import static org.testng.Assert.assertEquals;
-import static org.testng.Assert.assertNotSame;
-import static org.testng.Assert.assertNull;
-import static org.testng.Assert.assertSame;
-import static org.testng.Assert.fail;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.fail;
 
 public class TestDriftClient
 {
@@ -96,7 +93,7 @@ public class TestDriftClient
 
         DriftClient<Client> driftClient = driftClientFactory.createDriftClient(Client.class, Optional.empty(), ImmutableList.of(), new DriftClientConfig());
         Client client = driftClient.get(ADDRESS_SELECTION_CONTEXT, HEADERS);
-        assertEquals(methodInvokerFactory.getClientIdentity(), "clientIdentity");
+        assertThat(methodInvokerFactory.getClientIdentity()).isEqualTo("clientIdentity");
 
         testClient(resultsSupplier, ImmutableList.of(methodInvokerFactory.getMethodInvoker()), classifiers, statsFactory, client, Optional.empty());
     }
@@ -122,7 +119,7 @@ public class TestDriftClient
                 ImmutableList.of(passThroughFilter, shortCircuitFilter),
                 new DriftClientConfig());
         Client client = driftClient.get(ADDRESS_SELECTION_CONTEXT, HEADERS);
-        assertEquals(invokerFactory.getClientIdentity(), "clientIdentity");
+        assertThat(invokerFactory.getClientIdentity()).isEqualTo("clientIdentity");
 
         testClient(resultsSupplier, ImmutableList.of(passThroughFilter, shortCircuitFilter), classifiers, statsFactory, client, Optional.empty());
     }
@@ -165,7 +162,7 @@ public class TestDriftClient
             lifeCycleManager = injector.getInstance(LifeCycleManager.class);
 
             DriftClient<Client> driftClient = injector.getInstance(DEFAULT_CLIENT_KEY);
-            assertSame(injector.getInstance(DEFAULT_CLIENT_KEY), driftClient);
+            assertThat(injector.getInstance(DEFAULT_CLIENT_KEY)).isSameAs(driftClient);
             Client client = driftClient.get(ADDRESS_SELECTION_CONTEXT, HEADERS);
             testClient(
                     resultsSupplier,
@@ -176,8 +173,8 @@ public class TestDriftClient
                     Optional.empty());
 
             DriftClient<Client> customDriftClient = injector.getInstance(CUSTOM_CLIENT_KEY);
-            assertSame(injector.getInstance(CUSTOM_CLIENT_KEY), customDriftClient);
-            assertNotSame(driftClient, customDriftClient);
+            assertThat(injector.getInstance(CUSTOM_CLIENT_KEY)).isSameAs(customDriftClient);
+            assertThat(driftClient).isNotSameAs(customDriftClient);
             Client customClient = customDriftClient.get(ADDRESS_SELECTION_CONTEXT, HEADERS);
             testClient(
                     resultsSupplier,
@@ -243,7 +240,7 @@ public class TestDriftClient
             lifeCycleManager = injector.getInstance(LifeCycleManager.class);
 
             DriftClient<Client> driftClient = injector.getInstance(DEFAULT_CLIENT_KEY);
-            assertSame(injector.getInstance(DEFAULT_CLIENT_KEY), driftClient);
+            assertThat(injector.getInstance(DEFAULT_CLIENT_KEY)).isSameAs(driftClient);
             Client client = driftClient.get(ADDRESS_SELECTION_CONTEXT, HEADERS);
             testClient(
                     resultsSupplier,
@@ -254,8 +251,8 @@ public class TestDriftClient
                     Optional.empty());
 
             DriftClient<Client> customDriftClient = injector.getInstance(CUSTOM_CLIENT_KEY);
-            assertSame(injector.getInstance(CUSTOM_CLIENT_KEY), customDriftClient);
-            assertNotSame(driftClient, customDriftClient);
+            assertThat(injector.getInstance(CUSTOM_CLIENT_KEY)).isSameAs(customDriftClient);
+            assertThat(driftClient).isNotSameAs(customDriftClient);
             Client customClient = customDriftClient.get(ADDRESS_SELECTION_CONTEXT, HEADERS);
             testClient(
                     resultsSupplier,
@@ -290,9 +287,9 @@ public class TestDriftClient
     {
         // test built-in methods
         resultsSupplier.setFailedResult(new Throwable());
-        assertEquals(client, client);
-        assertEquals(client.hashCode(), client.hashCode());
-        assertEquals(client.toString(), "clientService");
+        assertThat(client).isEqualTo(client);
+        assertThat(client.hashCode()).isEqualTo(client.hashCode());
+        assertThat(client.toString()).isEqualTo("clientService");
 
         // test normal invocation
         assertNormalInvocation(resultsSupplier, targets, statsFactory, classifiers, client, empty);
@@ -348,7 +345,7 @@ public class TestDriftClient
         TestingMethodInvocationStat stat = statsFactory.getStat("clientService", qualifier, "test");
         stat.clear();
         int invocationId = ThreadLocalRandom.current().nextInt();
-        assertEquals(client.test(invocationId, "normal"), "result");
+        assertThat(client.test(invocationId, "normal")).isEqualTo("result");
         verifyMethodInvocation(targets, "test", invocationId, "normal");
         classifiers.forEach(TestingExceptionClassifier::assertNoException);
         stat.assertSuccess(0);
@@ -356,7 +353,7 @@ public class TestDriftClient
         stat = statsFactory.getStat("clientService", qualifier, "testAsync");
         stat.clear();
         invocationId = ThreadLocalRandom.current().nextInt();
-        assertEquals(client.testAsync(invocationId, "normal").get(), "result");
+        assertThat(client.testAsync(invocationId, "normal").get()).isEqualTo("result");
         verifyMethodInvocation(targets, "testAsync", invocationId, "normal");
         classifiers.forEach(TestingExceptionClassifier::assertNoException);
         stat.assertSuccess(0);
@@ -364,7 +361,7 @@ public class TestDriftClient
         stat = statsFactory.getStat("clientService", qualifier, "testHeader");
         stat.clear();
         invocationId = ThreadLocalRandom.current().nextInt();
-        assertEquals(client.testHeader("headerValueA", invocationId, "headerValueB", "normal"), "result");
+        assertThat(client.testHeader("headerValueA", invocationId, "headerValueB", "normal")).isEqualTo("result");
         verifyMethodInvocation(targets, "testHeader", invocationId, "normal", ImmutableMap.<String, String>builder()
                 .putAll(HEADERS)
                 .put("headerA", "headerValueA")
@@ -450,7 +447,7 @@ public class TestDriftClient
 
     private static void assertExceptionChain(Throwable actualException, Throwable expectedException, Class<? extends Throwable>[] expectedWrapperTypes)
     {
-        assertSame(getRootCause(actualException), expectedException);
+        assertThat(getRootCause(actualException)).isSameAs(expectedException);
 
         List<Class<?>> actualTypes = getCausalChain(actualException).stream()
                 .map(Object::getClass)
@@ -460,7 +457,7 @@ public class TestDriftClient
                 .add(expectedException.getClass())
                 .build();
         if (!actualException.equals(expectedException)) {
-            assertEquals(actualTypes.toString(), expectedTypes.toString());
+            assertThat(actualTypes.toString()).isEqualTo(expectedTypes.toString());
         }
 
         // if we tested an interrupted exception, clear the thread interrupted flag
@@ -478,9 +475,9 @@ public class TestDriftClient
     {
         for (Supplier<InvokeRequest> target : targets) {
             InvokeRequest invokeRequest = target.get();
-            assertEquals(invokeRequest.getMethod().getName(), methodName);
-            assertEquals(invokeRequest.getParameters(), ImmutableList.of(id, name));
-            assertEquals(invokeRequest.getHeaders(), headers);
+            assertThat(invokeRequest.getMethod().getName()).isEqualTo(methodName);
+            assertThat(invokeRequest.getParameters()).isEqualTo(ImmutableList.of(id, name));
+            assertThat(invokeRequest.getHeaders()).isEqualTo(headers);
         }
     }
 
@@ -523,17 +520,17 @@ public class TestDriftClient
         public void assertLastException(Throwable expectedException)
         {
             if (expectedException instanceof InterruptedException) {
-                assertNull(lastException.get());
+                assertThat(lastException.get()).isNull();
             }
             else {
-                assertSame(expectedException, lastException.get());
+                assertThat(expectedException).isSameAs(lastException.get());
             }
             lastException.set(null);
         }
 
         public void assertNoException()
         {
-            assertNull(lastException.get());
+            assertThat(lastException.get()).isNull();
             lastException.set(null);
         }
 

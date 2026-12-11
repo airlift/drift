@@ -26,7 +26,7 @@ import io.airlift.drift.annotations.ThriftId;
 import io.airlift.drift.annotations.ThriftMethod;
 import io.airlift.drift.annotations.ThriftRetryable;
 import io.airlift.drift.annotations.ThriftStruct;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Method;
 import java.lang.reflect.Type;
@@ -35,7 +35,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
 
-import static org.testng.Assert.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 public class TestThriftMethodMetadata
 {
@@ -62,22 +63,28 @@ public class TestThriftMethodMetadata
         assertParameterId(metadata, -4);
     }
 
-    @Test(expectedExceptions = IllegalArgumentException.class, expectedExceptionsMessageRegExp = "isLegacyId (must|should only) be specified.*")
+    @Test
     public void testInvalidNormalFieldIdMarkedLegacy()
     {
-        extractThriftMethodMetadata("invalidNormalFieldIdMarkedLegacy");
+        assertThatThrownBy(() -> extractThriftMethodMetadata("invalidNormalFieldIdMarkedLegacy"))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageMatching("isLegacyId (must|should only) be specified.*");
     }
 
-    @Test(expectedExceptions = IllegalArgumentException.class, expectedExceptionsMessageRegExp = "isLegacyId (must|should only) be specified.*")
+    @Test
     public void invalidInferredFieldIdMarkedLegacy()
     {
-        extractThriftMethodMetadata("invalidInferredFieldIdMarkedLegacy");
+        assertThatThrownBy(() -> extractThriftMethodMetadata("invalidInferredFieldIdMarkedLegacy"))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageMatching("isLegacyId (must|should only) be specified.*");
     }
 
-    @Test(expectedExceptions = IllegalArgumentException.class, expectedExceptionsMessageRegExp = "isLegacyId (must|should only) be specified.*")
+    @Test
     public void invalidLegacyFieldId()
     {
-        extractThriftMethodMetadata("invalidLegacyFieldId");
+        assertThatThrownBy(() -> extractThriftMethodMetadata("invalidLegacyFieldId"))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageMatching("isLegacyId (must|should only) be specified.*");
     }
 
     @Test
@@ -86,26 +93,30 @@ public class TestThriftMethodMetadata
         Method validHeaderWithInferredFieldIds = getMethod("validHeaderParameters", String.class, boolean.class, String.class, boolean.class, boolean.class);
         ThriftMethodMetadata metadata = new ThriftMethodMetadata(validHeaderWithInferredFieldIds, THRIFT_CATALOG);
         List<ThriftFieldMetadata> parameters = metadata.getParameters();
-        assertEquals(parameters.size(), 3);
-        assertEquals(parameters.get(0).getId(), 1);
-        assertEquals(parameters.get(1).getId(), 22);
-        assertEquals(parameters.get(2).getId(), 3);
-        assertEquals(metadata.getHeaderParameters(),
-                ImmutableSet.of(new ThriftHeaderParameter(0, "header1"), new ThriftHeaderParameter(2, "header2")));
+        assertThat(parameters.size()).isEqualTo(3);
+        assertThat(parameters.get(0).getId()).isEqualTo((short) 1);
+        assertThat(parameters.get(1).getId()).isEqualTo((short) 22);
+        assertThat(parameters.get(2).getId()).isEqualTo((short) 3);
+        assertThat(metadata.getHeaderParameters())
+                .isEqualTo(ImmutableSet.of(new ThriftHeaderParameter(0, "header1"), new ThriftHeaderParameter(2, "header2")));
     }
 
-    @Test(expectedExceptions = IllegalArgumentException.class, expectedExceptionsMessageRegExp = "ThriftMethod .* parameter 1 must not be annotated with both @ThriftField and @ThriftHeader")
+    @Test
     public void invalidHeaderAndFieldParameter()
     {
         Method validHeaderWithInferredFieldIds = getMethod("invalidHeaderAndFieldParameter", boolean.class, String.class);
-        new ThriftMethodMetadata(validHeaderWithInferredFieldIds, THRIFT_CATALOG);
+        assertThatThrownBy(() -> new ThriftMethodMetadata(validHeaderWithInferredFieldIds, THRIFT_CATALOG))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageMatching("ThriftMethod .* parameter 1 must not be annotated with both @ThriftField and @ThriftHeader");
     }
 
-    @Test(expectedExceptions = IllegalArgumentException.class, expectedExceptionsMessageRegExp = "ThriftMethod .* parameter 1 annotated with @ThriftHeader must be a String")
+    @Test
     public void invalidHeaderType()
     {
         Method validHeaderWithInferredFieldIds = getMethod("invalidHeaderType", boolean.class, int.class);
-        new ThriftMethodMetadata(validHeaderWithInferredFieldIds, THRIFT_CATALOG);
+        assertThatThrownBy(() -> new ThriftMethodMetadata(validHeaderWithInferredFieldIds, THRIFT_CATALOG))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageMatching("ThriftMethod .* parameter 1 annotated with @ThriftHeader must be a String");
     }
 
     @Test
@@ -140,46 +151,60 @@ public class TestThriftMethodMetadata
         assertExceptions("inferredExceptionWithTException", ImmutableList.of(ExceptionA.class), ImmutableList.of(Optional.empty()));
     }
 
-    @Test(expectedExceptions = IllegalArgumentException.class, expectedExceptionsMessageRegExp = "ThriftMethod \\[.*\\.nonThriftException] exception \\[IllegalArgumentException] is not annotated with @ThriftStruct")
+    @Test
     public void testNonThriftException()
     {
-        assertExceptions("nonThriftException");
+        assertThatThrownBy(() -> assertExceptions("nonThriftException"))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageMatching("ThriftMethod \\[.*\\.nonThriftException] exception \\[IllegalArgumentException] is not annotated with @ThriftStruct");
     }
 
-    @Test(expectedExceptions = IllegalArgumentException.class, expectedExceptionsMessageRegExp = "ThriftMethod \\[.*\\.invalidInferredExceptionFirst] annotation must declare exception mapping when more than one custom exception is thrown")
+    @Test
     public void testInvalidInferredExceptionFirst()
     {
-        assertExceptions("invalidInferredExceptionFirst");
+        assertThatThrownBy(() -> assertExceptions("invalidInferredExceptionFirst"))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageMatching("ThriftMethod \\[.*\\.invalidInferredExceptionFirst] annotation must declare exception mapping when more than one custom exception is thrown");
     }
 
-    @Test(expectedExceptions = IllegalArgumentException.class, expectedExceptionsMessageRegExp = "ThriftMethod \\[.*\\.invalidInferredExceptionSecond] annotation must declare exception mapping when more than one custom exception is thrown")
+    @Test
     public void testInvalidInferredExceptionSecond()
     {
-        assertExceptions("invalidInferredExceptionSecond");
+        assertThatThrownBy(() -> assertExceptions("invalidInferredExceptionSecond"))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageMatching("ThriftMethod \\[.*\\.invalidInferredExceptionSecond] annotation must declare exception mapping when more than one custom exception is thrown");
     }
 
-    @Test(expectedExceptions = IllegalArgumentException.class, expectedExceptionsMessageRegExp = "ThriftMethod \\[.*\\.testDuplicateExceptionType] exception list contains multiple values for type \\[ExceptionA]")
+    @Test
     public void testInvalidExceptionDuplicateType()
     {
-        assertExceptions("testDuplicateExceptionType");
+        assertThatThrownBy(() -> assertExceptions("testDuplicateExceptionType"))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageMatching("ThriftMethod \\[.*\\.testDuplicateExceptionType] exception list contains multiple values for type \\[ExceptionA]");
     }
 
-    @Test(expectedExceptions = IllegalArgumentException.class, expectedExceptionsMessageRegExp = "ThriftMethod \\[.*\\.testDuplicateExceptionFieldMethod] exception list contains multiple values for field ID \\[3]")
+    @Test
     public void testDuplicateExceptionFieldMethod()
     {
-        assertExceptions("testDuplicateExceptionFieldMethod");
+        assertThatThrownBy(() -> assertExceptions("testDuplicateExceptionFieldMethod"))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageMatching("ThriftMethod \\[.*\\.testDuplicateExceptionFieldMethod] exception list contains multiple values for field ID \\[3]");
     }
 
-    @Test(expectedExceptions = IllegalArgumentException.class, expectedExceptionsMessageRegExp = "ThriftMethod \\[.*\\.testDuplicateExceptionFieldThrows] exception list contains multiple values for field ID \\[4]")
+    @Test
     public void testDuplicateExceptionFieldThrows()
     {
-        assertExceptions("testDuplicateExceptionFieldThrows");
+        assertThatThrownBy(() -> assertExceptions("testDuplicateExceptionFieldThrows"))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageMatching("ThriftMethod \\[.*\\.testDuplicateExceptionFieldThrows] exception list contains multiple values for field ID \\[4]");
     }
 
-    @Test(expectedExceptions = IllegalArgumentException.class, expectedExceptionsMessageRegExp = "ThriftMethod \\[.*\\.testExceptionMixedAnnotationStyle] uses a mix of @ThriftException and @ThriftId")
+    @Test
     public void testExceptionMixedAnnotationStyle()
     {
-        assertExceptions("testExceptionMixedAnnotationStyle");
+        assertThatThrownBy(() -> assertExceptions("testExceptionMixedAnnotationStyle"))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageMatching("ThriftMethod \\[.*\\.testExceptionMixedAnnotationStyle] uses a mix of @ThriftException and @ThriftId");
     }
 
     private static void assertExceptions(String methodName)
@@ -189,7 +214,7 @@ public class TestThriftMethodMetadata
 
     private static void assertExceptions(String methodName, List<Class<? extends Exception>> expectedExceptions, List<Optional<Boolean>> expectedRetryable)
     {
-        assertEquals(expectedExceptions.size(), expectedRetryable.size());
+        assertThat(expectedExceptions.size()).isEqualTo(expectedRetryable.size());
 
         ThriftMethodMetadata metadata = new ThriftMethodMetadata(getMethod(methodName), new ThriftCatalog());
         Map<Short, Type> actualIdMap = new TreeMap<>();
@@ -211,18 +236,18 @@ public class TestThriftMethodMetadata
 
         // string comparison produces more useful failure message (and is safe, given the types)
         if (!actualIdMap.equals(expectedIdMap)) {
-            assertEquals(actualIdMap.toString(), expectedIdMap.toString());
+            assertThat(actualIdMap.toString()).isEqualTo(expectedIdMap.toString());
         }
         if (!actualRetryMap.equals(expectedRetryMap)) {
-            assertEquals(actualRetryMap.toString(), expectedRetryMap.toString());
+            assertThat(actualRetryMap.toString()).isEqualTo(expectedRetryMap.toString());
         }
     }
 
     private static void assertParameterId(ThriftMethodMetadata metadata, int expectedFieldId)
     {
         List<ThriftFieldMetadata> parameters = metadata.getParameters();
-        assertEquals(parameters.size(), 1);
-        assertEquals(parameters.get(0).getId(), expectedFieldId);
+        assertThat(parameters.size()).isEqualTo(1);
+        assertThat(parameters.get(0).getId()).isEqualTo((short) expectedFieldId);
     }
 
     private static ThriftMethodMetadata extractThriftMethodMetadata(String methodName)

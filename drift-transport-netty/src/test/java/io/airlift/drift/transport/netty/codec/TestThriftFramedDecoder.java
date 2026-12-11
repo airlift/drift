@@ -22,7 +22,7 @@ import io.airlift.drift.transport.netty.buffer.TestingPooledByteBufAllocator;
 import io.airlift.drift.transport.netty.ssl.TChannelBufferOutputTransport;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.ByteBufAllocator;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Test;
 
 import java.io.ByteArrayOutputStream;
 import java.io.DataOutputStream;
@@ -37,10 +37,7 @@ import static io.airlift.drift.protocol.TMessageType.ONEWAY;
 import static io.airlift.drift.transport.netty.codec.Protocol.BINARY;
 import static io.airlift.drift.transport.netty.codec.Transport.FRAMED;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.testng.Assert.assertEquals;
-import static org.testng.Assert.assertNotNull;
-import static org.testng.Assert.assertNull;
-import static org.testng.Assert.fail;
+import static org.assertj.core.api.Assertions.fail;
 
 public class TestThriftFramedDecoder
 {
@@ -61,17 +58,17 @@ public class TestThriftFramedDecoder
             ThriftFramedDecoder decoder = createDecoder(third.length);
 
             ByteBuf decodedFirst = decode(decoder, buffer);
-            assertNotNull(decodedFirst);
+            assertThat(decodedFirst).isNotNull();
             assertContentEquals(decodedFirst, first);
             decodedFirst.release();
 
             ByteBuf decodedSecond = decode(decoder, buffer);
-            assertNotNull(decodedSecond);
+            assertThat(decodedSecond).isNotNull();
             assertContentEquals(decodedSecond, second);
             decodedSecond.release();
 
             ByteBuf decodedThird = decode(decoder, buffer);
-            assertNotNull(decodedThird);
+            assertThat(decodedThird).isNotNull();
             assertContentEquals(decodedThird, third);
             decodedThird.release();
 
@@ -91,34 +88,34 @@ public class TestThriftFramedDecoder
 
             ThriftFramedDecoder decoder = createDecoder(second.length);
             ByteBuf decoded = decode(decoder, buffer);
-            assertNull(decoded);
+            assertThat(decoded).isNull();
 
             // write a partial frame length
             buffer.writeByte(0xAB);
             decoded = decode(decoder, buffer);
-            assertNull(decoded);
-            assertEquals(buffer.readerIndex(), 0);
-            assertEquals(buffer.writerIndex(), 1);
+            assertThat(decoded).isNull();
+            assertThat(buffer.readerIndex()).isEqualTo(0);
+            assertThat(buffer.writerIndex()).isEqualTo(1);
 
             // write only a frame length
             buffer.writerIndex(0);
             buffer.writeInt(first.length);
             decoded = decode(decoder, buffer);
-            assertNull(decoded);
-            assertEquals(buffer.readerIndex(), 0);
-            assertEquals(buffer.writerIndex(), Integer.BYTES);
+            assertThat(decoded).isNull();
+            assertThat(buffer.readerIndex()).isEqualTo(0);
+            assertThat(buffer.writerIndex()).isEqualTo(Integer.BYTES);
 
             // start writing a frame
             buffer.writeBytes(first, 0, 5);
             decoded = decode(decoder, buffer);
-            assertNull(decoded);
-            assertEquals(buffer.readerIndex(), 0);
-            assertEquals(buffer.writerIndex(), Integer.BYTES + 5);
+            assertThat(decoded).isNull();
+            assertThat(buffer.readerIndex()).isEqualTo(0);
+            assertThat(buffer.writerIndex()).isEqualTo(Integer.BYTES + 5);
 
             // finish writing a frame
             buffer.writeBytes(first, 5, first.length - 5);
             decoded = decode(decoder, buffer);
-            assertNotNull(decoded);
+            assertThat(decoded).isNotNull();
             assertContentEquals(decoded, first);
             decoded.release();
 
@@ -129,22 +126,22 @@ public class TestThriftFramedDecoder
             buffer.writeBytes(third, 0, 1);
             // decode the first frame
             decoded = decode(decoder, buffer);
-            assertNotNull(decoded);
+            assertThat(decoded).isNotNull();
             assertContentEquals(decoded, second);
             decoded.release();
 
             // try decode the second frame
             decoded = decode(decoder, buffer);
-            assertNull(decoded);
+            assertThat(decoded).isNull();
 
             // finish writing the second frame
             buffer.writeBytes(third, 1, third.length - 1);
             decoded = decode(decoder, buffer);
-            assertNotNull(decoded);
+            assertThat(decoded).isNotNull();
             assertContentEquals(decoded, third);
             decoded.release();
 
-            assertEquals(buffer.readerIndex(), buffer.writerIndex());
+            assertThat(buffer.readerIndex()).isEqualTo(buffer.writerIndex());
 
             buffer.release();
         }
@@ -169,7 +166,7 @@ public class TestThriftFramedDecoder
             // write a small frame
             writeLengthPrefixedFrame(buffer, small);
             ByteBuf decoded = decode(decoder, buffer);
-            assertNotNull(decoded);
+            assertThat(decoded).isNotNull();
             assertContentEquals(decoded, small);
             decoded.release();
 
@@ -184,22 +181,22 @@ public class TestThriftFramedDecoder
                 assertThat(e).isInstanceOf(FrameTooLargeException.class)
                         .hasFieldOrPropertyWithValue("frameInfo", Optional.of(firstFrameInfo));
             }
-            assertEquals(buffer.readableBytes(), Integer.BYTES + small.length);
+            assertThat(buffer.readableBytes()).isEqualTo(Integer.BYTES + small.length);
             decoded = decode(decoder, buffer);
-            assertNotNull(decoded);
+            assertThat(decoded).isNotNull();
             assertContentEquals(decoded, small);
             decoded.release();
 
             // write the first large frame in multiple chunks
             buffer.writeInt(secondLargeFrame.length);
             decoded = decode(decoder, buffer);
-            assertNull(decoded);
+            assertThat(decoded).isNull();
             buffer.writeBytes(secondLargeFrame, 0, 1);
             decoded = decode(decoder, buffer);
-            assertNull(decoded);
+            assertThat(decoded).isNull();
             buffer.writeBytes(secondLargeFrame, 1, 2);
             decoded = decode(decoder, buffer);
-            assertNull(decoded);
+            assertThat(decoded).isNull();
             // write the second large frame in multiple chunks
             buffer.writeBytes(secondLargeFrame, 3, secondLargeFrame.length - 3);
             buffer.writeInt(firstLargeFrame.length);
@@ -214,11 +211,11 @@ public class TestThriftFramedDecoder
                 assertThat(e).isInstanceOf(FrameTooLargeException.class)
                         .hasFieldOrPropertyWithValue("frameInfo", Optional.of(secondFrameInfo));
             }
-            assertEquals(buffer.readableBytes(), Integer.BYTES + 5);
+            assertThat(buffer.readableBytes()).isEqualTo(Integer.BYTES + 5);
 
             // try decode the second large frame
             decoded = decode(decoder, buffer);
-            assertNull(decoded);
+            assertThat(decoded).isNull();
 
             // finish the second large frame
             buffer.writeBytes(firstLargeFrame, 5, firstLargeFrame.length - 5);
@@ -232,7 +229,7 @@ public class TestThriftFramedDecoder
                 assertThat(e).isInstanceOf(FrameTooLargeException.class)
                         .hasFieldOrPropertyWithValue("frameInfo", Optional.of(firstFrameInfo));
             }
-            assertEquals(buffer.readableBytes(), 0);
+            assertThat(buffer.readableBytes()).isEqualTo(0);
 
             // write an invalid large frame in a single chunk
             writeLengthPrefixedFrame(buffer, invalidLargeFrame);
@@ -246,9 +243,9 @@ public class TestThriftFramedDecoder
                         // frameInfo cannot be decoded for an invalid frame
                         .hasFieldOrPropertyWithValue("frameInfo", Optional.empty());
             }
-            assertEquals(buffer.readableBytes(), Integer.BYTES + small.length);
+            assertThat(buffer.readableBytes()).isEqualTo(Integer.BYTES + small.length);
             decoded = decode(decoder, buffer);
-            assertNotNull(decoded);
+            assertThat(decoded).isNotNull();
             assertContentEquals(decoded, small);
             decoded.release();
 
@@ -256,7 +253,7 @@ public class TestThriftFramedDecoder
             buffer.writeInt(invalidLargeFrame.length);
             buffer.writeBytes(invalidLargeFrame, 0, invalidLargeFrame.length / 2);
             decoded = decode(decoder, buffer);
-            assertNull(decoded);
+            assertThat(decoded).isNull();
 
             buffer.writeBytes(invalidLargeFrame, invalidLargeFrame.length / 2, invalidLargeFrame.length - invalidLargeFrame.length / 2);
             try {
@@ -268,7 +265,7 @@ public class TestThriftFramedDecoder
                         // frame info cannot be decoded for an invalid frame
                         .hasFieldOrPropertyWithValue("frameInfo", Optional.empty());
             }
-            assertEquals(buffer.readableBytes(), 0);
+            assertThat(buffer.readableBytes()).isEqualTo(0);
 
             buffer.release();
         }
@@ -286,7 +283,7 @@ public class TestThriftFramedDecoder
         if (output.isEmpty()) {
             return null;
         }
-        assertEquals(output.size(), 1);
+        assertThat(output.size()).isEqualTo(1);
         return (ByteBuf) output.get(0);
     }
 
@@ -341,9 +338,9 @@ public class TestThriftFramedDecoder
 
     private static void assertContentEquals(ByteBuf buffer, byte[] expectedContent)
     {
-        assertEquals(buffer.readableBytes(), expectedContent.length);
+        assertThat(buffer.readableBytes()).isEqualTo(expectedContent.length);
         byte[] actual = new byte[buffer.readableBytes()];
         buffer.getBytes(buffer.readerIndex(), actual);
-        assertEquals(actual, expectedContent);
+        assertThat(actual).isEqualTo(expectedContent);
     }
 }

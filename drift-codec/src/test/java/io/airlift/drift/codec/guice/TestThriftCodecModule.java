@@ -29,7 +29,7 @@ import io.airlift.drift.protocol.TCompactProtocol;
 import io.airlift.drift.protocol.TMemoryBuffer;
 import io.airlift.drift.protocol.TProtocolReader;
 import io.airlift.drift.protocol.TProtocolWriter;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Map;
@@ -38,8 +38,7 @@ import java.util.Objects;
 import static com.google.common.base.MoreObjects.toStringHelper;
 import static io.airlift.drift.codec.guice.ThriftCodecBinder.thriftCodecBinder;
 import static java.util.Objects.requireNonNull;
-import static org.testng.Assert.assertEquals;
-import static org.testng.Assert.assertNotNull;
+import static org.assertj.core.api.Assertions.assertThat;
 
 public class TestThriftCodecModule
 {
@@ -112,10 +111,10 @@ public class TestThriftCodecModule
 
         // read value back
         T copy = codec.read(protocol);
-        assertNotNull(copy);
+        assertThat(copy).isNotNull();
 
         // verify they are the same
-        assertEquals(copy, value);
+        assertThat(copy).isEqualTo(value);
     }
 
     public static class ValueClass

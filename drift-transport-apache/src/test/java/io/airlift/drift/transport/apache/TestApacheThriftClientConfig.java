@@ -20,7 +20,7 @@ import com.google.common.net.HostAndPort;
 import io.airlift.drift.transport.apache.client.ApacheThriftClientConfig;
 import io.airlift.units.DataSize;
 import io.airlift.units.Duration;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Test;
 
 import java.nio.file.Paths;
 import java.util.Map;

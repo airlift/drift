@@ -23,13 +23,11 @@ import io.airlift.drift.transport.netty.buffer.TestingPooledByteBufAllocator;
 import io.airlift.drift.transport.netty.ssl.TChannelBufferOutputTransport;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.ByteBufAllocator;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Test;
 
 import static io.airlift.drift.protocol.TMessageType.CALL;
 import static io.airlift.drift.transport.netty.codec.Transport.FRAMED;
-import static org.testng.Assert.assertEquals;
-import static org.testng.Assert.assertFalse;
-import static org.testng.Assert.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 
 public class TestSimpleFrameInfoDecoder
 {
@@ -53,13 +51,14 @@ public class TestSimpleFrameInfoDecoder
         FrameInfoDecoder decoder = new SimpleFrameInfoDecoder(FRAMED, protocol, true);
         ByteBuf message = createTestMessage(allocator, protocol);
         try {
-            assertFalse(decoder.tryDecodeFrameInfo(message.slice(0, 0)).isPresent());
-            assertFalse(decoder.tryDecodeFrameInfo(message.slice(0, 1)).isPresent());
-            assertFalse(decoder.tryDecodeFrameInfo(message.slice(0, 2)).isPresent());
-            assertFalse(decoder.tryDecodeFrameInfo(message.slice(0, 5)).isPresent());
-            assertTrue(decoder.tryDecodeFrameInfo(message.slice(0, message.readableBytes())).isPresent());
-            assertTrue(decoder.tryDecodeFrameInfo(message).isPresent());
-            assertEquals(decoder.tryDecodeFrameInfo(message).get(), new FrameInfo(METHOD_NAME, CALL, SEQUENCE_ID, FRAMED, protocol, true));
+            assertThat(decoder.tryDecodeFrameInfo(message.slice(0, 0)).isPresent()).isFalse();
+            assertThat(decoder.tryDecodeFrameInfo(message.slice(0, 1)).isPresent()).isFalse();
+            assertThat(decoder.tryDecodeFrameInfo(message.slice(0, 2)).isPresent()).isFalse();
+            assertThat(decoder.tryDecodeFrameInfo(message.slice(0, 5)).isPresent()).isFalse();
+            assertThat(decoder.tryDecodeFrameInfo(message.slice(0, message.readableBytes())).isPresent()).isTrue();
+            assertThat(decoder.tryDecodeFrameInfo(message).isPresent()).isTrue();
+            assertThat(decoder.tryDecodeFrameInfo(message).get())
+                    .isEqualTo(new FrameInfo(METHOD_NAME, CALL, SEQUENCE_ID, FRAMED, protocol, true));
         }
         finally {
             message.release();
