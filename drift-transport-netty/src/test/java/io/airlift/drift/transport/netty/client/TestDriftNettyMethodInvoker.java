@@ -208,12 +208,16 @@ public class TestDriftNettyMethodInvoker
 
     private static int testMethodInvoker(ServerMethodInvoker methodInvoker, List<ToIntFunction<HostAndPort>> clients)
     {
+        DriftNettyServerConfig config = new DriftNettyServerConfig()
+                .setBindAddress(getLoopbackAddress());
         TestingPooledByteBufAllocator testingAllocator = new TestingPooledByteBufAllocator();
-        ServerTransport serverTransport = new DriftNettyServerTransportFactory(new DriftNettyServerConfig(), testingAllocator).createServerTransport(methodInvoker);
+        ServerTransport serverTransport = new DriftNettyServerTransportFactory(config, testingAllocator).createServerTransport(methodInvoker);
         try {
             serverTransport.start();
 
-            HostAndPort address = HostAndPort.fromParts("localhost", ((DriftNettyServerTransport) serverTransport).getPort());
+            // Connect to the server's bound loopback address instead of "localhost" to avoid resolving a different loopback address
+            InetSocketAddress localAddress = ((DriftNettyServerTransport) serverTransport).getLocalAddress();
+            HostAndPort address = HostAndPort.fromParts(localAddress.getAddress().getHostAddress(), localAddress.getPort());
 
             int sum = 0;
             for (ToIntFunction<HostAndPort> client : clients) {

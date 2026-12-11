@@ -39,6 +39,7 @@ import io.airlift.drift.transport.server.ServerMethodInvoker;
 import io.airlift.drift.transport.server.ServerTransport;
 import org.junit.jupiter.api.Test;
 
+import java.net.InetSocketAddress;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -54,6 +55,7 @@ import static io.airlift.drift.integration.ClientTestUtils.DRIFT_OK;
 import static io.airlift.drift.integration.ClientTestUtils.MESSAGES;
 import static io.airlift.drift.integration.DriftNettyTesterUtil.driftNettyTestClients;
 import static io.airlift.drift.integration.LegacyApacheThriftTesterUtil.legacyApacheThriftTestClients;
+import static java.net.InetAddress.getLoopbackAddress;
 import static java.util.Collections.nCopies;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -102,6 +104,7 @@ public class TestClientsWithDriftNettyServerTransport
     private static int testDriftServer(ServerMethodInvoker methodInvoker, List<ToIntFunction<HostAndPort>> clients)
     {
         DriftNettyServerConfig config = new DriftNettyServerConfig()
+                .setBindAddress(getLoopbackAddress())
                 .setSslEnabled(true)
                 .setTrustCertificate(ClientTestUtils.getCertificateChainFile())
                 .setKey(ClientTestUtils.getPrivateKeyFile());
@@ -110,7 +113,9 @@ public class TestClientsWithDriftNettyServerTransport
         try {
             serverTransport.start();
 
-            HostAndPort address = HostAndPort.fromParts("localhost", ((DriftNettyServerTransport) serverTransport).getPort());
+            // Connect to the server's bound loopback address instead of "localhost" to avoid resolving a different loopback address
+            InetSocketAddress localAddress = ((DriftNettyServerTransport) serverTransport).getLocalAddress();
+            HostAndPort address = HostAndPort.fromParts(localAddress.getAddress().getHostAddress(), localAddress.getPort());
 
             int sum = 0;
             for (ToIntFunction<HostAndPort> client : clients) {

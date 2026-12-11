@@ -15,6 +15,7 @@
  */
 package io.airlift.drift.integration.guice;
 
+import com.google.common.net.HostAndPort;
 import com.google.common.util.concurrent.ListenableFuture;
 import com.google.inject.Injector;
 import com.google.inject.Scopes;
@@ -48,6 +49,7 @@ import static io.airlift.drift.client.guice.DriftClientBinder.driftClientBinder;
 import static io.airlift.drift.integration.guice.ThrowingService.MAX_FRAME_SIZE;
 import static io.airlift.drift.server.guice.DriftServerBinder.driftServerBinder;
 import static java.lang.Math.toIntExact;
+import static java.net.InetAddress.getLoopbackAddress;
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static java.util.Arrays.asList;
 import static java.util.Arrays.fill;
@@ -74,7 +76,10 @@ public class TestGuiceIntegration
     private static void test(boolean pooling)
             throws Exception
     {
+        String bindAddress = getLoopbackAddress().getHostAddress();
         int port = findUnusedPort();
+        // Connect to the server's bound loopback address instead of "localhost" to avoid resolving a different loopback address
+        String address = HostAndPort.fromParts(bindAddress, port).toString();
 
         TestingPooledByteBufAllocator testingAllocator = new TestingPooledByteBufAllocator();
         Bootstrap bootstrap = new Bootstrap(
@@ -98,12 +103,13 @@ public class TestGuiceIntegration
                 });
 
         Injector injector = bootstrap
+                .setRequiredConfigurationProperty("thrift.server.bind-address", bindAddress)
                 .setRequiredConfigurationProperty("thrift.server.port", String.valueOf(port))
                 .setRequiredConfigurationProperty("thrift.server.max-frame-size", MAX_FRAME_SIZE.toString())
                 .setRequiredConfigurationProperty("thrift.client.connection-pool.enabled", String.valueOf(pooling))
-                .setRequiredConfigurationProperty("echo.thrift.client.addresses", "localhost:" + port)
-                .setRequiredConfigurationProperty("mismatch.thrift.client.addresses", "localhost:" + port)
-                .setRequiredConfigurationProperty("throwing.thrift.client.addresses", "localhost:" + port)
+                .setRequiredConfigurationProperty("echo.thrift.client.addresses", address)
+                .setRequiredConfigurationProperty("mismatch.thrift.client.addresses", address)
+                .setRequiredConfigurationProperty("throwing.thrift.client.addresses", address)
                 .setRequiredConfigurationProperty("throwing.thrift.client.min-backoff-delay", "1ms")
                 .setRequiredConfigurationProperty("throwing.thrift.client.backoff-scale-factor", "1.0")
                 .setRequiredConfigurationProperty("throwing.thrift.client.max-frame-size", MAX_FRAME_SIZE.toString())
@@ -321,7 +327,7 @@ public class TestGuiceIntegration
     private static int findUnusedPort()
             throws IOException
     {
-        try (ServerSocket socket = new ServerSocket(0)) {
+        try (ServerSocket socket = new ServerSocket(0, 0, getLoopbackAddress())) {
             return socket.getLocalPort();
         }
     }
