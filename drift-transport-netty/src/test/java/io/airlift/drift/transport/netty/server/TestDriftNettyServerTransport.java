@@ -48,6 +48,7 @@ import org.apache.thrift.transport.TTransportFactory;
 import org.apache.thrift.transport.layered.TFramedTransport;
 import org.junit.jupiter.api.Test;
 
+import java.net.InetSocketAddress;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -62,6 +63,7 @@ import static com.google.common.collect.Iterables.getOnlyElement;
 import static com.google.common.collect.Lists.newArrayList;
 import static io.airlift.drift.codec.metadata.ThriftType.list;
 import static java.lang.String.format;
+import static java.net.InetAddress.getLoopbackAddress;
 import static java.util.Collections.nCopies;
 import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.apache.thrift.TApplicationException.BAD_SEQUENCE_ID;
@@ -220,13 +222,17 @@ public class TestDriftNettyServerTransport
     private static int testServerMethodInvoker(ServerMethodInvoker methodInvoker, boolean assumeClientsSupportOutOfOrderResponses, List<ToIntFunction<HostAndPort>> clients)
     {
         DriftNettyServerConfig config = new DriftNettyServerConfig()
+                .setBindAddress(getLoopbackAddress())
                 .setAssumeClientsSupportOutOfOrderResponses(assumeClientsSupportOutOfOrderResponses);
         TestingPooledByteBufAllocator testingAllocator = new TestingPooledByteBufAllocator();
         ServerTransport serverTransport = new DriftNettyServerTransportFactory(config, testingAllocator).createServerTransport(methodInvoker);
         try {
             serverTransport.start();
 
-            HostAndPort address = HostAndPort.fromParts("localhost", ((DriftNettyServerTransport) serverTransport).getPort());
+            // Connect to the server's bound loopback address instead of "localhost" to avoid resolving a different loopback address
+            InetSocketAddress localAddress = ((DriftNettyServerTransport) serverTransport).getLocalAddress();
+            assertThat(localAddress.getAddress()).isEqualTo(getLoopbackAddress());
+            HostAndPort address = HostAndPort.fromParts(localAddress.getAddress().getHostAddress(), localAddress.getPort());
 
             int sum = 0;
             for (ToIntFunction<HostAndPort> client : clients) {
