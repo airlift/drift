@@ -46,7 +46,7 @@ import static io.airlift.drift.integration.ClientTestUtils.logDriftClientBinder;
 import static io.airlift.drift.transport.netty.client.DriftNettyMethodInvokerFactory.createStaticDriftNettyMethodInvokerFactory;
 import static io.airlift.drift.transport.netty.codec.Protocol.COMPACT;
 import static io.airlift.drift.transport.netty.codec.Transport.HEADER;
-import static org.testng.Assert.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 
 final class DriftNettyTesterUtil
 {
@@ -91,7 +91,7 @@ final class DriftNettyTesterUtil
 
             DriftScribe scribe = proxyFactory.createDriftClient(DriftScribe.class, Optional.empty(), filters, new DriftClientConfig()).get();
 
-            assertEquals(scribe.log(headerValue, entries), DRIFT_OK);
+            assertThat(scribe.log(headerValue, entries)).isEqualTo(DRIFT_OK);
         }
         catch (Exception e) {
             throw new RuntimeException(e);
@@ -125,7 +125,7 @@ final class DriftNettyTesterUtil
 
             DriftScribe scribe = proxyFactory.createDriftClient(DriftScribe.class, Optional.empty(), filters, new DriftClientConfig()).get();
 
-            assertEquals(scribe.log(headerValue, entries), DRIFT_OK);
+            assertThat(scribe.log(headerValue, entries)).isEqualTo(DRIFT_OK);
         }
         catch (Exception e) {
             throw new RuntimeException(e);
@@ -163,7 +163,7 @@ final class DriftNettyTesterUtil
 
             DriftAsyncScribe scribe = proxyFactory.createDriftClient(DriftAsyncScribe.class, Optional.empty(), filters, new DriftClientConfig()).get();
 
-            assertEquals(scribe.log(headerValue, entries).get(), DRIFT_OK);
+            assertThat(scribe.log(headerValue, entries).get()).isEqualTo(DRIFT_OK);
         }
         catch (Exception e) {
             throw new RuntimeException(e);

@@ -29,8 +29,8 @@ import io.airlift.drift.protocol.TFacebookCompactProtocol;
 import io.airlift.drift.protocol.TMemoryBuffer;
 import io.airlift.drift.protocol.TProtocol;
 import io.airlift.drift.protocol.TTransport;
-import org.testng.annotations.BeforeMethod;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import java.util.function.Function;
 
@@ -46,16 +46,15 @@ import static io.airlift.drift.codec.metadata.ThriftType.enumType;
 import static io.airlift.drift.codec.metadata.ThriftType.list;
 import static io.airlift.drift.codec.metadata.ThriftType.map;
 import static io.airlift.drift.codec.metadata.ThriftType.set;
-import static org.testng.Assert.assertEquals;
-import static org.testng.Assert.assertNotNull;
-import static org.testng.Assert.fail;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.fail;
 
 public class TestThriftCodecManager
 {
     public static final String UTF8_TEST_STRING = "A" + "\u00ea" + "\u00f1" + "\u00fc" + "C";
     private ThriftCodecManager codecManager;
 
-    @BeforeMethod
+    @BeforeEach
     protected void setUp()
     {
         codecManager = new ThriftCodecManager((_, _) -> {
@@ -234,9 +233,9 @@ public class TestThriftCodecManager
 
         // read value back
         T copy = (T) codecManager.read(expectedType, protocol);
-        assertNotNull(copy);
+        assertThat(copy).isNotNull();
 
         // verify they are the same
-        assertEquals(copy, expectedValue);
+        assertThat(copy).isEqualTo(expectedValue);
     }
 }

@@ -18,7 +18,7 @@ package io.airlift.drift.codec.metadata;
 import io.airlift.drift.annotations.ThriftField;
 import io.airlift.drift.annotations.ThriftUnion;
 import io.airlift.drift.annotations.ThriftUnionId;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Test;
 
 import java.util.concurrent.locks.Lock;
 

@@ -18,7 +18,7 @@ package io.airlift.drift.idl.generator;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.io.Resources;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
 import java.util.function.Consumer;
@@ -26,7 +26,7 @@ import java.util.function.Consumer;
 import static com.google.common.io.Resources.getResource;
 import static java.lang.String.format;
 import static java.nio.charset.StandardCharsets.UTF_8;
-import static org.testng.Assert.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 
 public class TestThriftIdlGenerator
 {
@@ -71,6 +71,6 @@ public class TestThriftIdlGenerator
         ThriftIdlGenerator generator = new ThriftIdlGenerator(config.build());
         String idl = generator.generate(ImmutableList.of(clazz.getName()));
 
-        assertEquals(idl, expected);
+        assertThat(idl).isEqualTo(expected);
     }
 }

@@ -25,9 +25,7 @@ import java.util.OptionalDouble;
 import java.util.OptionalInt;
 import java.util.OptionalLong;
 
-import static org.testng.Assert.assertEquals;
-import static org.testng.Assert.assertFalse;
-import static org.testng.Assert.assertNull;
+import static org.assertj.core.api.Assertions.assertThat;
 
 @ThriftService("mismatch")
 public class MismatchServiceHandler
@@ -58,23 +56,23 @@ public class MismatchServiceHandler
             Optional<List<Integer>> optionalListInteger,
             Optional<List<String>> optionalListString)
     {
-        assertFalse(booleanArg);
-        assertEquals(intArg, 0);
-        assertEquals(longArg, 0);
-        assertEquals(doubleArg, 0.0);
-        assertNull(stringArg);
-        assertNull(binaryArg);
-        assertNull(structArg);
-        assertNull(integerArg);
-        assertNull(listInteger);
-        assertNull(listString);
-        assertFalse(optionalString.isPresent());
-        assertFalse(optionalInt.isPresent());
-        assertFalse(optionalLong.isPresent());
-        assertFalse(optionalDouble.isPresent());
-        assertFalse(optionalStruct.isPresent());
-        assertFalse(optionalListInteger.isPresent());
-        assertFalse(optionalListString.isPresent());
+        assertThat(booleanArg).isFalse();
+        assertThat(intArg).isEqualTo(0);
+        assertThat(longArg).isEqualTo(0);
+        assertThat(doubleArg).isEqualTo(0.0);
+        assertThat(stringArg).isNull();
+        assertThat(binaryArg).isNull();
+        assertThat(structArg).isNull();
+        assertThat(integerArg).isNull();
+        assertThat(listInteger).isNull();
+        assertThat(listString).isNull();
+        assertThat(optionalString.isPresent()).isFalse();
+        assertThat(optionalInt.isPresent()).isFalse();
+        assertThat(optionalLong.isPresent()).isFalse();
+        assertThat(optionalDouble.isPresent()).isFalse();
+        assertThat(optionalStruct.isPresent()).isFalse();
+        assertThat(optionalListInteger.isPresent()).isFalse();
+        assertThat(optionalListString.isPresent()).isFalse();
 
         return 42;
     }

@@ -18,7 +18,7 @@ package io.airlift.drift.server;
 import com.google.common.util.concurrent.ListenableFuture;
 import io.airlift.drift.transport.server.ServerInvokeRequest;
 
-import static org.testng.Assert.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 
 public class PassThroughFilter
         implements MethodInvocationFilter, TestingInvocationTarget
@@ -35,8 +35,8 @@ public class PassThroughFilter
     @Override
     public void assertInvocation(String expectedMethodName, int expectedId, String expectedName)
     {
-        assertEquals(request.getMethod().getName(), expectedMethodName);
-        assertEquals(request.getParameters().get((short) 1), expectedId);
-        assertEquals(request.getParameters().get((short) 2), expectedName);
+        assertThat(request.getMethod().getName()).isEqualTo(expectedMethodName);
+        assertThat(request.getParameters().get((short) 1)).isEqualTo(expectedId);
+        assertThat(request.getParameters().get((short) 2)).isEqualTo(expectedName);
     }
 }

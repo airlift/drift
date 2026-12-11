@@ -20,9 +20,9 @@ import io.airlift.drift.codec.OneOfEverything;
 import io.airlift.drift.codec.UnionBean;
 import io.airlift.drift.codec.recursion.CoRecursive;
 import io.airlift.drift.codec.recursion.CoRecursiveTree;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Test;
 
-import static org.testng.Assert.assertNotNull;
+import static org.assertj.core.api.Assertions.assertThat;
 
 public class TestToString
 {
@@ -39,10 +39,10 @@ public class TestToString
     private static void assertToString(Class<?> clazz)
     {
         ThriftType type = new ThriftCatalog().getThriftType(clazz);
-        assertNotNull(type.toString());
-        assertNotNull(type.getStructMetadata().toString());
+        assertThat(type.toString()).isNotNull();
+        assertThat(type.getStructMetadata().toString()).isNotNull();
         for (ThriftFieldMetadata fieldMetadata : type.getStructMetadata().getFields()) {
-            assertNotNull(fieldMetadata.toString());
+            assertThat(fieldMetadata.toString()).isNotNull();
         }
     }
 }

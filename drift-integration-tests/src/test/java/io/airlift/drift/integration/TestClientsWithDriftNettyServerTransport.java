@@ -37,7 +37,7 @@ import io.airlift.drift.transport.netty.server.DriftNettyServerTransportFactory;
 import io.airlift.drift.transport.server.ServerInvokeRequest;
 import io.airlift.drift.transport.server.ServerMethodInvoker;
 import io.airlift.drift.transport.server.ServerTransport;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Map;
@@ -55,7 +55,7 @@ import static io.airlift.drift.integration.ClientTestUtils.MESSAGES;
 import static io.airlift.drift.integration.DriftNettyTesterUtil.driftNettyTestClients;
 import static io.airlift.drift.integration.LegacyApacheThriftTesterUtil.legacyApacheThriftTestClients;
 import static java.util.Collections.nCopies;
-import static org.testng.Assert.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 
 public class TestClientsWithDriftNettyServerTransport
 {
@@ -94,7 +94,7 @@ public class TestClientsWithDriftNettyServerTransport
         }
         int invocationCount = testDriftServer(methodInvoker, clients.build());
 
-        assertEquals(methodInvoker.getMessages(), newArrayList(concat(nCopies(invocationCount, MESSAGES))));
+        assertThat(methodInvoker.getMessages()).isEqualTo(newArrayList(concat(nCopies(invocationCount, MESSAGES))));
 
         return invocationCount;
     }

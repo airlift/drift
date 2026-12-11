@@ -21,14 +21,10 @@ import io.airlift.drift.codec.UnionConstructor;
 import io.airlift.drift.codec.UnionField;
 import io.airlift.drift.codec.UnionMethod;
 import io.airlift.drift.codec.metadata.ThriftStructMetadata.MetadataType;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.testng.Assert.assertEquals;
-import static org.testng.Assert.assertFalse;
-import static org.testng.Assert.assertNotNull;
-import static org.testng.Assert.assertTrue;
-import static org.testng.Assert.fail;
+import static org.assertj.core.api.Assertions.fail;
 
 public class TestThriftUnionMetadata
 {
@@ -77,9 +73,10 @@ public class TestThriftUnionMetadata
             fail();
         }
         catch (MetadataErrorException e) {
-            assertEquals(1, e.getSuppressed().length);
-            assertEquals(e.getSuppressed()[0].getClass(), MetadataErrorException.class);
-            assertTrue(e.getSuppressed()[0].getMessage().contains("setData is not a supported getter or setter"));
+            assertThat(1).isEqualTo(e.getSuppressed().length);
+            assertThat(e.getSuppressed()[0].getClass()).isEqualTo(MetadataErrorException.class);
+            assertThat(e.getSuppressed()[0].getMessage())
+                    .contains("setData is not a supported getter or setter");
         }
     }
 
@@ -100,16 +97,16 @@ public class TestThriftUnionMetadata
         ThriftInjection injection = metadata.getField(id).getInjections().get(0);
         assertThat(injection).isNotNull().isInstanceOf(ThriftFieldInjection.class);
         ThriftFieldInjection fieldInjection = (ThriftFieldInjection) injection;
-        assertEquals(fieldInjection.getField().getName(), name);
+        assertThat(fieldInjection.getField().getName()).isEqualTo(name);
     }
 
     private void verifyFieldExtraction(ThriftStructMetadata metadata, int id, String name)
     {
-        assertTrue(metadata.getField(id).getExtraction().isPresent());
+        assertThat(metadata.getField(id).getExtraction().isPresent()).isTrue();
         ThriftExtraction extraction = metadata.getField(id).getExtraction().get();
         assertThat(extraction).isInstanceOf(ThriftFieldExtractor.class);
         ThriftFieldExtractor fieldExtractor = (ThriftFieldExtractor) extraction;
-        assertEquals(fieldExtractor.getField().getName(), name);
+        assertThat(fieldExtractor.getField().getName()).isEqualTo(name);
     }
 
     private void verifyParameterInjection(ThriftStructMetadata metadata, int id, String name, int parameterIndex)
@@ -117,52 +114,53 @@ public class TestThriftUnionMetadata
         ThriftInjection injection = metadata.getField(id).getInjections().get(0);
         assertThat(injection).isNotNull().isInstanceOf(ThriftParameterInjection.class);
         ThriftParameterInjection parameterInjection = (ThriftParameterInjection) injection;
-        assertEquals(parameterInjection.getId(), id);
-        assertEquals(parameterInjection.getName(), name);
-        assertEquals(parameterInjection.getParameterIndex(), parameterIndex);
+        assertThat(parameterInjection.getId()).isEqualTo((short) id);
+        assertThat(parameterInjection.getName()).isEqualTo(name);
+        assertThat(parameterInjection.getParameterIndex()).isEqualTo(parameterIndex);
     }
 
     private void verifyMethodExtraction(ThriftStructMetadata metadata, int id, String name, String methodName)
     {
-        assertTrue(metadata.getField(id).getExtraction().isPresent());
+        assertThat(metadata.getField(id).getExtraction().isPresent()).isTrue();
         ThriftExtraction extraction = metadata.getField(id).getExtraction().get();
         assertThat(extraction).isInstanceOf(ThriftMethodExtractor.class);
         ThriftMethodExtractor methodExtractor = (ThriftMethodExtractor) extraction;
-        assertEquals(methodExtractor.getMethod().getName(), methodName);
-        assertEquals(methodExtractor.getName(), name);
+        assertThat(methodExtractor.getMethod().getName()).isEqualTo(methodName);
+        assertThat(methodExtractor.getName()).isEqualTo(name);
     }
 
     private ThriftStructMetadata testMetadataBuild(Class<?> structClass, int expectedConstructorParameters, int expectedMethodInjections)
     {
         ThriftCatalog catalog = new ThriftCatalog();
         ThriftUnionMetadataBuilder builder = new ThriftUnionMetadataBuilder(catalog, structClass);
-        assertNotNull(builder);
+        assertThat(builder).isNotNull();
 
-        assertNotNull(builder.getMetadataErrors());
+        assertThat(builder.getMetadataErrors()).isNotNull();
         builder.getMetadataErrors().throwIfHasErrors();
-        assertEquals(builder.getMetadataErrors().getWarnings().size(), 0);
+        assertThat(builder.getMetadataErrors().getWarnings().size()).isEqualTo(0);
 
         ThriftStructMetadata metadata = builder.build();
-        assertNotNull(metadata);
-        assertEquals(MetadataType.UNION, metadata.getMetadataType());
+        assertThat(metadata).isNotNull();
+        assertThat(MetadataType.UNION).isEqualTo(metadata.getMetadataType());
 
         verifyField(metadata, 1, "stringValue");
         verifyField(metadata, 2, "longValue");
         verifyField(metadata, 3, "fruitValue");
 
         if (expectedConstructorParameters == 0) {
-            assertTrue(metadata.getConstructorInjection().isPresent());
+            assertThat(metadata.getConstructorInjection().isPresent()).isTrue();
             ThriftConstructorInjection constructorInjection = metadata.getConstructorInjection().get();
-            assertEquals(constructorInjection.getParameters().size(), 0);
+            assertThat(constructorInjection.getParameters().size()).isEqualTo(0);
         }
         else {
             for (ThriftFieldMetadata fieldMetadata : metadata.getFields(FieldKind.THRIFT_FIELD)) {
-                assertTrue(fieldMetadata.getConstructorInjection().isPresent());
-                assertEquals(fieldMetadata.getConstructorInjection().get().getParameters().size(), expectedConstructorParameters);
+                assertThat(fieldMetadata.getConstructorInjection().isPresent()).isTrue();
+                assertThat(fieldMetadata.getConstructorInjection().get().getParameters().size())
+                        .isEqualTo(expectedConstructorParameters);
             }
         }
 
-        assertEquals(metadata.getMethodInjections().size(), expectedMethodInjections);
+        assertThat(metadata.getMethodInjections().size()).isEqualTo(expectedMethodInjections);
 
         return metadata;
     }
@@ -170,21 +168,21 @@ public class TestThriftUnionMetadata
     private <T> void verifyField(ThriftStructMetadata metadata, int id, String name)
     {
         ThriftFieldMetadata metadataField = metadata.getField(id);
-        assertNotNull(metadataField, "metadataField is null");
-        assertEquals(metadataField.getId(), id);
-        assertEquals(metadataField.getName(), name);
-        assertFalse(metadataField.isReadOnly());
-        assertFalse(metadataField.isWriteOnly());
+        assertThat(metadataField).describedAs("metadataField is null").isNotNull();
+        assertThat(metadataField.getId()).isEqualTo((short) id);
+        assertThat(metadataField.getName()).isEqualTo(name);
+        assertThat(metadataField.isReadOnly()).isFalse();
+        assertThat(metadataField.isWriteOnly()).isFalse();
 
-        assertTrue(metadataField.getExtraction().isPresent());
+        assertThat(metadataField.getExtraction().isPresent()).isTrue();
         ThriftExtraction extraction = metadataField.getExtraction().get();
-        assertEquals(extraction.getId(), id);
-        assertEquals(extraction.getName(), name);
+        assertThat(extraction.getId()).isEqualTo((short) id);
+        assertThat(extraction.getName()).isEqualTo(name);
 
-        assertNotNull(metadataField.getInjections());
-        assertEquals(metadataField.getInjections().size(), 1);
+        assertThat(metadataField.getInjections()).isNotNull();
+        assertThat(metadataField.getInjections().size()).isEqualTo(1);
         ThriftInjection injection = metadataField.getInjections().get(0);
-        assertEquals(injection.getId(), id);
-        assertEquals(injection.getName(), name);
+        assertThat(injection.getId()).isEqualTo((short) id);
+        assertThat(injection.getName()).isEqualTo(name);
     }
 }

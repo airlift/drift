@@ -46,7 +46,7 @@ import org.apache.thrift.protocol.TProtocolFactory;
 import org.apache.thrift.transport.TSocket;
 import org.apache.thrift.transport.TTransportFactory;
 import org.apache.thrift.transport.layered.TFramedTransport;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Map;
@@ -67,9 +67,7 @@ import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.apache.thrift.TApplicationException.BAD_SEQUENCE_ID;
 import static org.apache.thrift.TApplicationException.MISSING_RESULT;
 import static org.apache.thrift.protocol.TMessageType.CALL;
-import static org.testng.Assert.assertEquals;
-import static org.testng.Assert.assertFalse;
-import static org.testng.Assert.assertNull;
+import static org.assertj.core.api.Assertions.assertThat;
 
 public class TestDriftNettyServerTransport
 {
@@ -107,7 +105,7 @@ public class TestDriftNettyServerTransport
                 address -> testOutOfOrder(address, MESSAGES, new TFramedTransport.Factory(), new TCompactProtocol.Factory(), methodInvoker.getFutureResults())));
 
         List<DriftLogEntry> expectedMessages = newArrayList(concat(nCopies(invocationCount, DRIFT_MESSAGES)));
-        assertEquals(ImmutableList.copyOf(methodInvoker.getMessages()), expectedMessages);
+        assertThat(ImmutableList.copyOf(methodInvoker.getMessages())).isEqualTo(expectedMessages);
     }
 
     private static int testOutOfOrder(
@@ -126,21 +124,21 @@ public class TestDriftNettyServerTransport
                 // send first request, but do not finish the result
                 sendLogRequest(11, messages, protocol);
                 SettableFuture<Object> firstResult = results.take();
-                assertFalse(firstResult.isDone());
+                assertThat(firstResult.isDone()).isFalse();
 
                 // send second request, but do not finish the result
                 sendLogRequest(22, messages, protocol);
                 SettableFuture<Object> secondResult = results.take();
-                assertFalse(secondResult.isDone());
+                assertThat(secondResult.isDone()).isFalse();
 
                 // finish the second invocation, first invocation will not be completed
                 secondResult.set(DriftResultCode.OK);
-                assertEquals(readLogResponse(22, protocol), ResultCode.OK);
-                assertFalse(firstResult.isDone());
+                assertThat(readLogResponse(22, protocol)).isEqualTo(ResultCode.OK);
+                assertThat(firstResult.isDone()).isFalse();
 
                 // complete first invocation
                 firstResult.set(DriftResultCode.OK);
-                assertEquals(readLogResponse(11, protocol), ResultCode.OK);
+                assertThat(readLogResponse(11, protocol)).isEqualTo(ResultCode.OK);
             }
             finally {
                 socket.close();
@@ -167,7 +165,7 @@ public class TestDriftNettyServerTransport
                 address -> testOutOfOrderNotSupported(address, MESSAGES, new TFramedTransport.Factory(), new TCompactProtocol.Factory(), methodInvoker.getFutureResults())));
 
         List<DriftLogEntry> expectedMessages = newArrayList(concat(nCopies(invocationCount, DRIFT_MESSAGES)));
-        assertEquals(ImmutableList.copyOf(methodInvoker.getMessages()), expectedMessages);
+        assertThat(ImmutableList.copyOf(methodInvoker.getMessages())).isEqualTo(expectedMessages);
     }
 
     private static int testOutOfOrderNotSupported(
@@ -186,24 +184,24 @@ public class TestDriftNettyServerTransport
                 // send first request, but do not finish the result
                 sendLogRequest(11, messages, protocol);
                 SettableFuture<Object> firstResult = results.take();
-                assertFalse(firstResult.isDone());
+                assertThat(firstResult.isDone()).isFalse();
 
                 // send second request, which will be blocked in the server because this client does not support out of order responses
                 // the only way to test this is with a sleep because the request is blocked inside of the server IO stack
                 sendLogRequest(22, messages, protocol);
-                assertNull(results.poll(1, SECONDS), "Second request future");
-                assertFalse(firstResult.isDone());
+                assertThat(results.poll(1, SECONDS)).describedAs("Second request future").isNull();
+                assertThat(firstResult.isDone()).isFalse();
 
                 // finish the first invocation, second invocation will not be completed
                 firstResult.set(DriftResultCode.OK);
-                assertEquals(readLogResponse(11, protocol), ResultCode.OK);
+                assertThat(readLogResponse(11, protocol)).isEqualTo(ResultCode.OK);
 
                 SettableFuture<Object> secondResult = results.take();
-                assertFalse(secondResult.isDone());
+                assertThat(secondResult.isDone()).isFalse();
 
                 // complete second invocation
                 secondResult.set(DriftResultCode.OK);
-                assertEquals(readLogResponse(22, protocol), ResultCode.OK);
+                assertThat(readLogResponse(22, protocol)).isEqualTo(ResultCode.OK);
             }
             finally {
                 socket.close();

@@ -52,7 +52,7 @@ import org.apache.thrift.transport.TServerSocket;
 import org.apache.thrift.transport.TSocket;
 import org.apache.thrift.transport.TTransportFactory;
 import org.apache.thrift.transport.layered.TFramedTransport;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Optional;
@@ -63,7 +63,7 @@ import static io.airlift.drift.codec.metadata.ThriftType.list;
 import static io.airlift.drift.codec.metadata.ThriftType.optional;
 import static java.util.Collections.nCopies;
 import static java.util.stream.Collectors.toList;
-import static org.testng.Assert.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 
 public class TestApacheThriftMethodInvoker
 {
@@ -85,7 +85,7 @@ public class TestApacheThriftMethodInvoker
         TProcessor processor = new scribe.Processor<>(scribeService);
 
         List<LogEntry> expectedMessages = testProcessor(processor);
-        assertEquals(scribeService.getMessages(), expectedMessages);
+        assertThat(scribeService.getMessages()).isEqualTo(expectedMessages);
     }
 
     private static List<LogEntry> testProcessor(TProcessor processor)
@@ -138,7 +138,7 @@ public class TestApacheThriftMethodInvoker
             socket.open();
             try {
                 TBinaryProtocol tp = new TBinaryProtocol(new TFramedTransport(socket));
-                assertEquals(new scribe.Client(tp).Log(messages), ResultCode.OK);
+                assertThat(new scribe.Client(tp).Log(messages)).isEqualTo(ResultCode.OK);
             }
             finally {
                 socket.close();
@@ -180,7 +180,7 @@ public class TestApacheThriftMethodInvoker
                         futureResult.setException(exception);
                     }
                 });
-                assertEquals(futureResult.get(), ResultCode.OK);
+                assertThat(futureResult.get()).isEqualTo(ResultCode.OK);
             }
             finally {
                 asyncClientManager.stop();
@@ -214,7 +214,7 @@ public class TestApacheThriftMethodInvoker
                     true);
 
             ListenableFuture<Object> future = methodInvoker.invoke(new InvokeRequest(methodMetadata, () -> address, ImmutableMap.of(), ImmutableList.of(entries)));
-            assertEquals(future.get(), DRIFT_OK);
+            assertThat(future.get()).isEqualTo(DRIFT_OK);
 
             return 1;
         }
@@ -246,10 +246,10 @@ public class TestApacheThriftMethodInvoker
                     true);
 
             ListenableFuture<Object> future = methodInvoker.invoke(new InvokeRequest(methodMetadata, () -> address, ImmutableMap.of(), ImmutableList.of(Optional.of(entries))));
-            assertEquals(future.get(), DRIFT_OK);
+            assertThat(future.get()).isEqualTo(DRIFT_OK);
 
             future = methodInvoker.invoke(new InvokeRequest(methodMetadata, () -> address, ImmutableMap.of(), ImmutableList.of(Optional.empty())));
-            assertEquals(future.get(), DRIFT_OK);
+            assertThat(future.get()).isEqualTo(DRIFT_OK);
 
             return 1;
         }

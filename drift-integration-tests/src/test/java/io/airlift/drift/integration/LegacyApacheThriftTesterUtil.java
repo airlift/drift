@@ -40,7 +40,7 @@ import java.util.List;
 import java.util.function.ToIntFunction;
 
 import static io.airlift.drift.integration.ClientTestUtils.MESSAGES;
-import static org.testng.Assert.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 
 final class LegacyApacheThriftTesterUtil
 {
@@ -75,7 +75,7 @@ final class LegacyApacheThriftTesterUtil
                 case FB_COMPACT -> throw new AssertionError();
             };
 
-            assertEquals(new scribe.Client(protocol).Log(messages), ResultCode.OK);
+            assertThat(new scribe.Client(protocol).Log(messages)).isEqualTo(ResultCode.OK);
         }
         catch (TException e) {
             throw new RuntimeException(e);

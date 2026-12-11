@@ -31,7 +31,7 @@ import io.airlift.drift.transport.client.MessageTooLargeException;
 import io.airlift.drift.transport.netty.buffer.TestingPooledByteBufAllocator;
 import io.airlift.drift.transport.netty.client.DriftNettyClientModule;
 import io.airlift.drift.transport.netty.server.DriftNettyServerModule;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
 import java.net.ServerSocket;
@@ -53,11 +53,7 @@ import static java.util.Arrays.asList;
 import static java.util.Arrays.fill;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.testng.Assert.assertEquals;
-import static org.testng.Assert.assertFalse;
-import static org.testng.Assert.assertThrows;
-import static org.testng.Assert.assertTrue;
-import static org.testng.Assert.fail;
+import static org.assertj.core.api.Assertions.fail;
 
 public class TestGuiceIntegration
 {
@@ -123,8 +119,8 @@ public class TestGuiceIntegration
         try {
             assertEchoService(echoService);
 
-            assertEquals(mismatchService.extraClientArgs(123, 456), 123);
-            assertEquals(mismatchService.extraServerArgs(), 42);
+            assertThat(mismatchService.extraClientArgs(123, 456)).isEqualTo(123);
+            assertThat(mismatchService.extraServerArgs()).isEqualTo(42);
 
             assertExceptionClassifier(throwingService);
 
@@ -144,83 +140,85 @@ public class TestGuiceIntegration
     {
         service.echoVoid();
 
-        assertFalse(service.echoBoolean(false));
-        assertTrue(service.echoBoolean(true));
+        assertThat(service.echoBoolean(false)).isFalse();
+        assertThat(service.echoBoolean(true)).isTrue();
 
-        assertEquals(service.echoByte((byte) 42), 42);
-        assertEquals(service.echoByte((byte) 0xAB), (byte) 0xAB);
-        assertEquals(service.echoByte(Byte.MIN_VALUE), Byte.MIN_VALUE);
-        assertEquals(service.echoByte(Byte.MAX_VALUE), Byte.MAX_VALUE);
+        assertThat(service.echoByte((byte) 42)).isEqualTo((byte) 42);
+        assertThat(service.echoByte((byte) 0xAB)).isEqualTo((byte) 0xAB);
+        assertThat(service.echoByte(Byte.MIN_VALUE)).isEqualTo(Byte.MIN_VALUE);
+        assertThat(service.echoByte(Byte.MAX_VALUE)).isEqualTo(Byte.MAX_VALUE);
 
-        assertEquals(service.echoShort((short) 1234), 1234);
-        assertEquals(service.echoShort((short) 0xDEAD), (short) 0xDEAD);
-        assertEquals(service.echoShort(Short.MIN_VALUE), Short.MIN_VALUE);
-        assertEquals(service.echoShort(Short.MAX_VALUE), Short.MAX_VALUE);
+        assertThat(service.echoShort((short) 1234)).isEqualTo((short) 1234);
+        assertThat(service.echoShort((short) 0xDEAD)).isEqualTo((short) 0xDEAD);
+        assertThat(service.echoShort(Short.MIN_VALUE)).isEqualTo(Short.MIN_VALUE);
+        assertThat(service.echoShort(Short.MAX_VALUE)).isEqualTo(Short.MAX_VALUE);
 
-        assertEquals(service.echoInt(123_456), 123_456);
-        assertEquals(service.echoInt(0xDEADBEEF), 0xDEADBEEF);
-        assertEquals(service.echoInt(Integer.MIN_VALUE), Integer.MIN_VALUE);
-        assertEquals(service.echoInt(Integer.MAX_VALUE), Integer.MAX_VALUE);
+        assertThat(service.echoInt(123_456)).isEqualTo(123_456);
+        assertThat(service.echoInt(0xDEADBEEF)).isEqualTo(0xDEADBEEF);
+        assertThat(service.echoInt(Integer.MIN_VALUE)).isEqualTo(Integer.MIN_VALUE);
+        assertThat(service.echoInt(Integer.MAX_VALUE)).isEqualTo(Integer.MAX_VALUE);
 
-        assertEquals(service.echoLong(9_876_543_210L), 9_876_543_210L);
-        assertEquals(service.echoLong(0xDEADBEEF_CAFEBABEL), 0xDEADBEEF_CAFEBABEL);
-        assertEquals(service.echoLong(Long.MIN_VALUE), Long.MIN_VALUE);
-        assertEquals(service.echoLong(Long.MAX_VALUE), Long.MAX_VALUE);
+        assertThat(service.echoLong(9_876_543_210L)).isEqualTo(9_876_543_210L);
+        assertThat(service.echoLong(0xDEADBEEF_CAFEBABEL)).isEqualTo(0xDEADBEEF_CAFEBABEL);
+        assertThat(service.echoLong(Long.MIN_VALUE)).isEqualTo(Long.MIN_VALUE);
+        assertThat(service.echoLong(Long.MAX_VALUE)).isEqualTo(Long.MAX_VALUE);
 
-        assertEquals(service.echoDouble(123.456), 123.456);
-        assertEquals(service.echoDouble(-456.123), -456.123);
-        assertEquals(service.echoDouble(0.0), 0.0);
-        assertEquals(service.echoDouble(-0.0), -0.0);
-        assertEquals(service.echoDouble(Double.NEGATIVE_INFINITY), Double.NEGATIVE_INFINITY);
-        assertEquals(service.echoDouble(Double.POSITIVE_INFINITY), Double.POSITIVE_INFINITY);
-        assertEquals(service.echoDouble(Double.NaN), Double.NaN);
+        assertThat(service.echoDouble(123.456)).isEqualTo(123.456);
+        assertThat(service.echoDouble(-456.123)).isEqualTo(-456.123);
+        assertThat(service.echoDouble(0.0)).isEqualTo(0.0);
+        assertThat(service.echoDouble(-0.0)).isEqualTo(-0.0);
+        assertThat(service.echoDouble(Double.NEGATIVE_INFINITY)).isEqualTo(Double.NEGATIVE_INFINITY);
+        assertThat(service.echoDouble(Double.POSITIVE_INFINITY)).isEqualTo(Double.POSITIVE_INFINITY);
+        assertThat(service.echoDouble(Double.NaN)).isNaN();
 
-        assertEquals(service.echoString("hello"), "hello");
-        assertThrows(NullValueException.class, () -> service.echoString(null));
+        assertThat(service.echoString("hello")).isEqualTo("hello");
+        assertThatThrownBy(() -> service.echoString(null)).isInstanceOf(NullValueException.class);
 
-        assertEquals(service.echoBinary("hello".getBytes(UTF_8)), "hello".getBytes(UTF_8));
-        assertThrows(NullValueException.class, () -> service.echoBinary(null));
+        assertThat(service.echoBinary("hello".getBytes(UTF_8))).isEqualTo("hello".getBytes(UTF_8));
+        assertThatThrownBy(() -> service.echoBinary(null)).isInstanceOf(NullValueException.class);
 
         DriftLogEntry logEntry = new DriftLogEntry("abc", "xyz");
-        assertEquals(service.echoStruct(logEntry), logEntry);
-        assertThrows(NullValueException.class, () -> service.echoStruct(null));
+        assertThat(service.echoStruct(logEntry)).isEqualTo(logEntry);
+        assertThatThrownBy(() -> service.echoStruct(null)).isInstanceOf(NullValueException.class);
 
-        assertEquals(service.echoInteger(123_456), (Integer) 123_456);
-        assertThrows(NullValueException.class, () -> service.echoInteger(null));
+        assertThat(service.echoInteger(123_456)).isEqualTo((Integer) 123_456);
+        assertThatThrownBy(() -> service.echoInteger(null)).isInstanceOf(NullValueException.class);
 
-        assertEquals(service.echoListInteger(asList(123_456, 42)), asList(123_456, 42));
-        assertThrows(NullValueException.class, () -> service.echoListInteger(null));
+        assertThat(service.echoListInteger(asList(123_456, 42))).isEqualTo(asList(123_456, 42));
+        assertThatThrownBy(() -> service.echoListInteger(null)).isInstanceOf(NullValueException.class);
 
-        assertEquals(service.echoListString(asList("hello", "world")), asList("hello", "world"));
-        assertThrows(NullValueException.class, () -> service.echoListInteger(null));
+        assertThat(service.echoListString(asList("hello", "world"))).isEqualTo(asList("hello", "world"));
+        assertThatThrownBy(() -> service.echoListInteger(null)).isInstanceOf(NullValueException.class);
 
-        assertEquals(service.echoOptionalInt(OptionalInt.of(123_456)), 123_456);
-        assertThrows(EmptyOptionalException.class, () -> service.echoOptionalInt(OptionalInt.empty()));
-        assertThrows(EmptyOptionalException.class, () -> service.echoOptionalInt(null));
+        assertThat(service.echoOptionalInt(OptionalInt.of(123_456))).isEqualTo(123_456);
+        assertThatThrownBy(() -> service.echoOptionalInt(OptionalInt.empty())).isInstanceOf(EmptyOptionalException.class);
+        assertThatThrownBy(() -> service.echoOptionalInt(null)).isInstanceOf(EmptyOptionalException.class);
 
-        assertEquals(service.echoOptionalLong(OptionalLong.of(9_876_543_210L)), 9_876_543_210L);
-        assertThrows(EmptyOptionalException.class, () -> service.echoOptionalLong(OptionalLong.empty()));
-        assertThrows(EmptyOptionalException.class, () -> service.echoOptionalLong(null));
+        assertThat(service.echoOptionalLong(OptionalLong.of(9_876_543_210L))).isEqualTo(9_876_543_210L);
+        assertThatThrownBy(() -> service.echoOptionalLong(OptionalLong.empty())).isInstanceOf(EmptyOptionalException.class);
+        assertThatThrownBy(() -> service.echoOptionalLong(null)).isInstanceOf(EmptyOptionalException.class);
 
-        assertEquals(service.echoOptionalDouble(OptionalDouble.of(123.456)), 123.456);
-        assertThrows(EmptyOptionalException.class, () -> service.echoOptionalDouble(OptionalDouble.empty()));
-        assertThrows(EmptyOptionalException.class, () -> service.echoOptionalDouble(null));
+        assertThat(service.echoOptionalDouble(OptionalDouble.of(123.456))).isEqualTo(123.456);
+        assertThatThrownBy(() -> service.echoOptionalDouble(OptionalDouble.empty())).isInstanceOf(EmptyOptionalException.class);
+        assertThatThrownBy(() -> service.echoOptionalDouble(null)).isInstanceOf(EmptyOptionalException.class);
 
-        assertEquals(service.echoOptionalString(Optional.of("hello")), "hello");
-        assertThrows(EmptyOptionalException.class, () -> service.echoOptionalString(Optional.empty()));
-        assertThrows(EmptyOptionalException.class, () -> service.echoOptionalString(null));
+        assertThat(service.echoOptionalString(Optional.of("hello"))).isEqualTo("hello");
+        assertThatThrownBy(() -> service.echoOptionalString(Optional.empty())).isInstanceOf(EmptyOptionalException.class);
+        assertThatThrownBy(() -> service.echoOptionalString(null)).isInstanceOf(EmptyOptionalException.class);
 
-        assertEquals(service.echoOptionalStruct(Optional.of(logEntry)), logEntry);
-        assertThrows(EmptyOptionalException.class, () -> service.echoOptionalStruct(Optional.empty()));
-        assertThrows(EmptyOptionalException.class, () -> service.echoOptionalStruct(null));
+        assertThat(service.echoOptionalStruct(Optional.of(logEntry))).isEqualTo(logEntry);
+        assertThatThrownBy(() -> service.echoOptionalStruct(Optional.empty())).isInstanceOf(EmptyOptionalException.class);
+        assertThatThrownBy(() -> service.echoOptionalStruct(null)).isInstanceOf(EmptyOptionalException.class);
 
-        assertEquals(service.echoOptionalListInteger(Optional.of(asList(123_456, 42))), asList(123_456, 42));
-        assertThrows(EmptyOptionalException.class, () -> service.echoOptionalListInteger(Optional.empty()));
-        assertThrows(EmptyOptionalException.class, () -> service.echoOptionalListInteger(null));
+        assertThat(service.echoOptionalListInteger(Optional.of(asList(123_456, 42))))
+                .isEqualTo(asList(123_456, 42));
+        assertThatThrownBy(() -> service.echoOptionalListInteger(Optional.empty())).isInstanceOf(EmptyOptionalException.class);
+        assertThatThrownBy(() -> service.echoOptionalListInteger(null)).isInstanceOf(EmptyOptionalException.class);
 
-        assertEquals(service.echoOptionalListString(Optional.of(asList("hello", "world"))), asList("hello", "world"));
-        assertThrows(EmptyOptionalException.class, () -> service.echoOptionalListString(Optional.empty()));
-        assertThrows(EmptyOptionalException.class, () -> service.echoOptionalListString(null));
+        assertThat(service.echoOptionalListString(Optional.of(asList("hello", "world"))))
+                .isEqualTo(asList("hello", "world"));
+        assertThatThrownBy(() -> service.echoOptionalListString(Optional.empty())).isInstanceOf(EmptyOptionalException.class);
+        assertThatThrownBy(() -> service.echoOptionalListString(null)).isInstanceOf(EmptyOptionalException.class);
     }
 
     private static void assertExceptionClassifier(ThrowingService service)
@@ -274,19 +272,19 @@ public class TestGuiceIntegration
         // test that too large frame failures doesn't cause the failure of other requests on the same channel
         ListenableFuture<String> awaitFuture = service.await();
         getUnchecked(handler.waitForAwait());
-        assertFalse(awaitFuture.isDone());
+        assertThat(awaitFuture.isDone()).isFalse();
         receiveTooLargeMessage(service);
-        assertFalse(awaitFuture.isDone());
-        assertEquals(service.release(), "OK");
-        assertEquals(getUnchecked(awaitFuture), "OK");
+        assertThat(awaitFuture.isDone()).isFalse();
+        assertThat(service.release()).isEqualTo("OK");
+        assertThat(getUnchecked(awaitFuture)).isEqualTo("OK");
 
         awaitFuture = service.await();
         getUnchecked(handler.waitForAwait());
-        assertFalse(awaitFuture.isDone());
+        assertThat(awaitFuture.isDone()).isFalse();
         sendTooLargeMessage(service);
-        assertFalse(awaitFuture.isDone());
-        assertEquals(service.release(), "OK");
-        assertEquals(getUnchecked(awaitFuture), "OK");
+        assertThat(awaitFuture.isDone()).isFalse();
+        assertThat(service.release()).isEqualTo("OK");
+        assertThat(getUnchecked(awaitFuture)).isEqualTo("OK");
     }
 
     private static void receiveTooLargeMessage(ThrowingService service)
@@ -298,7 +296,7 @@ public class TestGuiceIntegration
         catch (TException e) {
             assertThat(e).isInstanceOf(MessageTooLargeException.class)
                     .hasMessageMatching("Frame size .+ exceeded max size .+");
-            assertEquals(e.getSuppressed().length, 1);
+            assertThat(e.getSuppressed().length).isEqualTo(1);
             Throwable t = e.getSuppressed()[0];
             assertThat(t).isInstanceOf(RetriesFailedException.class)
                     .hasMessageContaining("Non-retryable exception")

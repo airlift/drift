@@ -37,7 +37,8 @@ import io.airlift.drift.transport.client.DriftApplicationException;
 import io.airlift.drift.transport.client.DriftClientConfig;
 import io.airlift.testing.TestingTicker;
 import io.airlift.units.Duration;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 
 import java.util.HashSet;
 import java.util.List;
@@ -61,10 +62,8 @@ import static io.airlift.drift.client.TestDriftMethodInvocation.ClassifiedExcept
 import static java.util.Objects.requireNonNull;
 import static java.util.concurrent.TimeUnit.DAYS;
 import static java.util.concurrent.TimeUnit.SECONDS;
-import static org.testng.Assert.assertEquals;
-import static org.testng.Assert.assertSame;
-import static org.testng.Assert.assertTrue;
-import static org.testng.Assert.fail;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.fail;
 
 public class TestDriftMethodInvocation
 {
@@ -79,18 +78,20 @@ public class TestDriftMethodInvocation
             true);
     private static final Error UNEXPECTED_EXCEPTION = new Error("unexpected exception");
 
-    @Test(timeOut = 60000)
+    @Test
+    @Timeout(60)
     public void testFirstTrySuccess()
             throws Exception
     {
         TestingMethodInvocationStat stat = new TestingMethodInvocationStat();
         DriftMethodInvocation<?> methodInvocation = createDriftMethodInvocation(RetryPolicy.NO_RETRY_POLICY, stat, () -> immediateFuture(SUCCESS));
 
-        assertEquals(methodInvocation.get(), SUCCESS);
+        assertThat(methodInvocation.get()).isEqualTo(SUCCESS);
         stat.assertSuccess(0);
     }
 
-    @Test(timeOut = 60000)
+    @Test
+    @Timeout(60)
     public void testBasicRetriesToSuccess()
             throws Exception
     {
@@ -126,13 +127,14 @@ public class TestDriftMethodInvocation
         });
         DriftMethodInvocation<?> methodInvocation = createDriftMethodInvocation(retryPolicy, stat, invoker, new TestingAddressSelector(100), systemTicker());
 
-        assertEquals(methodInvocation.get(), SUCCESS);
-        assertEquals(attempts.get(), expectedRetries + 1);
+        assertThat(methodInvocation.get()).isEqualTo(SUCCESS);
+        assertThat(attempts.get()).isEqualTo(expectedRetries + 1);
         stat.assertSuccess(expectedRetries);
         assertDelays(invoker, retryPolicy, expectedRetries);
     }
 
-    @Test(timeOut = 60000)
+    @Test
+    @Timeout(60)
     public void testBasicRetriesToFailure()
             throws Exception
     {
@@ -178,14 +180,15 @@ public class TestDriftMethodInvocation
             fail("Expected exception");
         }
         catch (ExecutionException e) {
-            assertEquals(attempts.get(), expectedRetries + 1);
+            assertThat(attempts.get()).isEqualTo(expectedRetries + 1);
             assertClassifiedException(e.getCause(), new ExceptionClassification(Optional.of(false), NORMAL), expectedRetries);
         }
         stat.assertFailure(expectedRetries);
         assertDelays(invoker, retryPolicy, expectedRetries);
     }
 
-    @Test(timeOut = 60000)
+    @Test
+    @Timeout(60)
     public void testBasicRetriesToNoHosts()
             throws Exception
     {
@@ -209,13 +212,14 @@ public class TestDriftMethodInvocation
             fail("Expected exception");
         }
         catch (ExecutionException e) {
-            assertEquals(attempts.get(), expectedRetries + 1);
+            assertThat(attempts.get()).isEqualTo(expectedRetries + 1);
             assertClassifiedException(e.getCause(), new ExceptionClassification(Optional.of(true), NORMAL), expectedRetries);
         }
         stat.assertFailure(expectedRetries);
     }
 
-    @Test(timeOut = 60000)
+    @Test
+    @Timeout(60)
     public void testMaxRetries()
             throws Exception
     {
@@ -234,13 +238,14 @@ public class TestDriftMethodInvocation
             fail("Expected exception");
         }
         catch (ExecutionException e) {
-            assertEquals(attempts.get(), maxRetries + 1);
+            assertThat(attempts.get()).isEqualTo(maxRetries + 1);
             assertClassifiedException(e.getCause(), new ExceptionClassification(Optional.of(true), NORMAL), maxRetries);
         }
         stat.assertFailure(maxRetries);
     }
 
-    @Test(timeOut = 60000)
+    @Test
+    @Timeout(60)
     public void testMaxRetryTime()
             throws Exception
     {
@@ -270,14 +275,15 @@ public class TestDriftMethodInvocation
             fail("Expected exception");
         }
         catch (ExecutionException e) {
-            assertEquals(attempts.get(), maxRetries + 1);
+            assertThat(attempts.get()).isEqualTo(maxRetries + 1);
             assertClassifiedException(e.getCause(), new ExceptionClassification(Optional.of(true), NORMAL), maxRetries);
         }
         stat.assertFailure(maxRetries);
         assertDelays(invoker, retryPolicy, 7);
     }
 
-    @Test(timeOut = 60000)
+    @Test
+    @Timeout(60)
     public void testExhaustHosts()
             throws Exception
     {
@@ -315,19 +321,20 @@ public class TestDriftMethodInvocation
             fail("Expected exception");
         }
         catch (ExecutionException e) {
-            assertEquals(attempts.get(), expectedRetries);
-            assertTrue(e.getCause() instanceof TTransportException);
+            assertThat(attempts.get()).isEqualTo(expectedRetries);
+            assertThat(e.getCause() instanceof TTransportException).isTrue();
             TTransportException transportException = (TTransportException) e.getCause();
-            assertTrue(transportException.getMessage().startsWith("No hosts available"));
+            assertThat(transportException.getMessage().startsWith("No hosts available")).isTrue();
             assertRetriesFailedInformation(transportException, 0, 0, overloaded ? expectedRetries : 0);
         }
         stat.assertNoHostsAvailable(expectedRetries);
         addressSelector.assertAllDown();
-        assertEquals(invoker.getDelays().size(), 0);
-        assertEquals(attemptedAddresses, addressSelector.getLastAttemptedSet());
+        assertThat(invoker.getDelays().size()).isEqualTo(0);
+        assertThat(attemptedAddresses).isEqualTo(addressSelector.getLastAttemptedSet());
     }
 
-    @Test(timeOut = 60000)
+    @Test
+    @Timeout(60)
     public void testConnectionFailed()
             throws Exception
     {
@@ -363,9 +370,9 @@ public class TestDriftMethodInvocation
             fail("Expected exception");
         }
         catch (ExecutionException e) {
-            assertTrue(e.getCause() instanceof DriftApplicationException);
+            assertThat(e.getCause() instanceof DriftApplicationException).isTrue();
             DriftApplicationException applicationException = (DriftApplicationException) e.getCause();
-            assertTrue(applicationException.getCause() instanceof ClassifiedException);
+            assertThat(applicationException.getCause() instanceof ClassifiedException).isTrue();
             ClassifiedException classifiedException = (ClassifiedException) applicationException.getCause();
             assertRetriesFailedInformation(classifiedException, failedConnections, expectedInvocationAttempts, 0);
         }
@@ -415,14 +422,15 @@ public class TestDriftMethodInvocation
             fail("Expected exception");
         }
         catch (ExecutionException e) {
-            assertTrue(e.getCause() instanceof TTransportException);
+            assertThat(e.getCause() instanceof TTransportException).isTrue();
             TTransportException transportException = (TTransportException) e.getCause();
-            assertTrue(transportException.getMessage().startsWith("No hosts available"));
+            assertThat(transportException.getMessage().startsWith("No hosts available")).isTrue();
         }
-        assertEquals(invoker.getDelays().size(), expectedDelays);
+        assertThat(invoker.getDelays().size()).isEqualTo(expectedDelays);
     }
 
-    @Test(timeOut = 60000)
+    @Test
+    @Timeout(60)
     public void testExceptionFromInvokerInvoke()
             throws Exception
     {
@@ -455,12 +463,13 @@ public class TestDriftMethodInvocation
             fail("Expected exception");
         }
         catch (ExecutionException e) {
-            assertEquals(attempts.get(), expectedRetries + 1);
+            assertThat(attempts.get()).isEqualTo(expectedRetries + 1);
             assertUnexpectedException(e.getCause());
         }
     }
 
-    @Test(timeOut = 60000)
+    @Test
+    @Timeout(60)
     public void testExceptionFromInvokerDelay()
             throws Exception
     {
@@ -510,12 +519,13 @@ public class TestDriftMethodInvocation
             fail("Expected exception");
         }
         catch (ExecutionException e) {
-            assertEquals(attempts.get(), expectedRetries + 1);
+            assertThat(attempts.get()).isEqualTo(expectedRetries + 1);
             assertUnexpectedException(e.getCause());
         }
     }
 
-    @Test(timeOut = 60000)
+    @Test
+    @Timeout(60)
     public void testExceptionFromExceptionClassifier()
             throws Exception
     {
@@ -557,12 +567,13 @@ public class TestDriftMethodInvocation
             fail("Expected exception");
         }
         catch (ExecutionException e) {
-            assertEquals(attempts.get(), expectedRetries + 1);
+            assertThat(attempts.get()).isEqualTo(expectedRetries + 1);
             assertUnexpectedException(e.getCause());
         }
     }
 
-    @Test(timeOut = 60000)
+    @Test
+    @Timeout(60)
     public void testExceptionFromAddressSelectorSelectAddress()
             throws Exception
     {
@@ -604,12 +615,13 @@ public class TestDriftMethodInvocation
             fail("Expected exception");
         }
         catch (ExecutionException e) {
-            assertEquals(attempts.get(), expectedRetries);
+            assertThat(attempts.get()).isEqualTo(expectedRetries);
             assertUnexpectedException(e.getCause());
         }
     }
 
-    @Test(timeOut = 60000)
+    @Test
+    @Timeout(60)
     public void testExceptionFromAddressSelectorMarkDown()
             throws Exception
     {
@@ -649,12 +661,13 @@ public class TestDriftMethodInvocation
             fail("Expected exception");
         }
         catch (ExecutionException e) {
-            assertEquals(attempts.get(), expectedRetries + 1);
+            assertThat(attempts.get()).isEqualTo(expectedRetries + 1);
             assertUnexpectedException(e.getCause());
         }
     }
 
-    @Test(timeOut = 60000)
+    @Test
+    @Timeout(60)
     public void testPropagateCancel()
             throws Exception
     {
@@ -689,9 +702,9 @@ public class TestDriftMethodInvocation
 
         settableFutureFetched.await();
         methodInvocation.cancel(interrupt);
-        assertTrue(future.isCancelled());
-        assertEquals(future.checkWasInterrupted(), interrupt);
-        assertEquals(attempts.get(), expectedRetries + 1);
+        assertThat(future.isCancelled()).isTrue();
+        assertThat(future.checkWasInterrupted()).isEqualTo(interrupt);
+        assertThat(attempts.get()).isEqualTo(expectedRetries + 1);
     }
 
     private static DriftMethodInvocation<?> createDriftMethodInvocation(RetryPolicy retryPolicy, TestingMethodInvocationStat stat, Supplier<ListenableFuture<Object>> resultsSupplier)
@@ -723,44 +736,46 @@ public class TestDriftMethodInvocation
         if (cause instanceof DriftApplicationException) {
             cause = cause.getCause();
         }
-        assertTrue(cause instanceof ClassifiedException);
+        assertThat(cause instanceof ClassifiedException).isTrue();
         ClassifiedException classifiedException = (ClassifiedException) cause;
-        assertEquals(classifiedException.getClassification(), exceptionClassification);
+        assertThat(classifiedException.getClassification()).isEqualTo(exceptionClassification);
         assertRetriesFailedInformation(classifiedException, 0, expectedRetries + 1, 0);
     }
 
     private static void assertRetriesFailedInformation(Throwable exception, int expectedFailedConnections, int expectedInvocationAttempts, int expectedOverloaded)
     {
         RetriesFailedException retriesFailedException = getRetriesFailedException(exception);
-        assertEquals(retriesFailedException.getFailedConnections(), expectedFailedConnections);
-        assertEquals(retriesFailedException.getInvocationAttempts(), expectedInvocationAttempts);
-        assertEquals(retriesFailedException.getOverloadedRejects(), expectedOverloaded);
+        assertThat(retriesFailedException.getFailedConnections()).isEqualTo(expectedFailedConnections);
+        assertThat(retriesFailedException.getInvocationAttempts()).isEqualTo(expectedInvocationAttempts);
+        assertThat(retriesFailedException.getOverloadedRejects()).isEqualTo(expectedOverloaded);
     }
 
     private static RetriesFailedException getRetriesFailedException(Throwable exception)
     {
         // method invocation attaches retry information using a suppressed exception
         Throwable[] suppressed = exception.getSuppressed();
-        assertEquals(suppressed.length, 1);
-        assertTrue(suppressed[0] instanceof RetriesFailedException);
+        assertThat(suppressed.length).isEqualTo(1);
+        assertThat(suppressed[0] instanceof RetriesFailedException).isTrue();
         return (RetriesFailedException) suppressed[0];
     }
 
     private static void assertUnexpectedException(Throwable cause)
     {
-        assertEquals(cause.getClass(), TException.class);
+        assertThat(cause.getClass()).isEqualTo(TException.class);
         TException exception = (TException) cause;
-        assertTrue(exception.getMessage().matches("Unexpected error processing.*" + METHOD_METADATA.getName() + ".*"));
-        assertSame(exception.getCause(), UNEXPECTED_EXCEPTION);
+        assertThat(exception.getMessage())
+                .matches("Unexpected error processing.*" + METHOD_METADATA.getName() + ".*");
+        assertThat(exception.getCause()).isSameAs(UNEXPECTED_EXCEPTION);
         // No retry information is attached to an unexpected exception
-        assertEquals(exception.getSuppressed().length, 0);
+        assertThat(exception.getSuppressed().length).isEqualTo(0);
     }
 
     private static void assertDelays(MockMethodInvoker invoker, RetryPolicy retryPolicy, int expectedRetries)
     {
-        assertEquals(invoker.getDelays(), IntStream.range(0, expectedRetries)
-                .mapToObj(i -> retryPolicy.getBackoffDelay(i + 1))
-                .collect(toImmutableList()));
+        assertThat(invoker.getDelays())
+                .isEqualTo(IntStream.range(0, expectedRetries)
+                        .mapToObj(i -> retryPolicy.getBackoffDelay(i + 1))
+                        .collect(toImmutableList()));
     }
 
     private static Address createTestingAddress(int port)
@@ -861,7 +876,7 @@ public class TestDriftMethodInvocation
 
         public synchronized void assertAllDown()
         {
-            assertEquals(markdownHosts, ImmutableSet.copyOf(addresses));
+            assertThat(markdownHosts).isEqualTo(ImmutableSet.copyOf(addresses));
         }
 
         public synchronized Set<Address> getLastAttemptedSet()

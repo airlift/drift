@@ -24,7 +24,7 @@ import io.netty.channel.DefaultEventLoopGroup;
 import io.netty.channel.embedded.EmbeddedChannel;
 import io.netty.util.concurrent.Future;
 import io.netty.util.concurrent.ImmediateEventExecutor;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Test;
 
 import java.util.Optional;
 
@@ -32,10 +32,7 @@ import static io.airlift.drift.transport.netty.codec.Protocol.FB_COMPACT;
 import static io.airlift.drift.transport.netty.codec.Transport.HEADER;
 import static io.airlift.units.DataSize.Unit.MEGABYTE;
 import static java.util.concurrent.TimeUnit.MINUTES;
-import static org.testng.Assert.assertFalse;
-import static org.testng.Assert.assertNotSame;
-import static org.testng.Assert.assertSame;
-import static org.testng.Assert.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 
 public class TestConnectionPool
 {
@@ -50,13 +47,13 @@ public class TestConnectionPool
 
             Channel channel1 = futureGet(pool.getConnection(PARAMETERS, address1));
             Channel channel2 = futureGet(pool.getConnection(PARAMETERS, address1));
-            assertSame(channel1, channel2);
+            assertThat(channel1).isSameAs(channel2);
 
             Channel channel3 = futureGet(pool.getConnection(PARAMETERS, address2));
-            assertNotSame(channel1, channel3);
+            assertThat(channel1).isNotSameAs(channel3);
 
             Channel channel4 = futureGet(pool.getConnection(PARAMETERS, address1));
-            assertSame(channel1, channel4);
+            assertThat(channel1).isSameAs(channel4);
         }
     }
 
@@ -67,19 +64,19 @@ public class TestConnectionPool
             HostAndPort address = HostAndPort.fromParts("localhost", 1234);
 
             Channel channel1 = futureGet(pool.getConnection(PARAMETERS, address));
-            assertTrue(channel1.isOpen());
+            assertThat(channel1.isOpen()).isTrue();
             channel1.close();
-            assertFalse(channel1.isOpen());
+            assertThat(channel1.isOpen()).isFalse();
 
             Channel channel2 = futureGet(pool.getConnection(PARAMETERS, address));
-            assertTrue(channel2.isOpen());
-            assertNotSame(channel1, channel2);
+            assertThat(channel2.isOpen()).isTrue();
+            assertThat(channel1).isNotSameAs(channel2);
         }
     }
 
     private static <T> T futureGet(Future<T> future)
     {
-        assertTrue(future.isSuccess());
+        assertThat(future.isSuccess()).isTrue();
         return future.getNow();
     }
 

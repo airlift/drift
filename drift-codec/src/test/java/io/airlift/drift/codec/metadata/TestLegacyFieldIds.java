@@ -20,7 +20,7 @@ import io.airlift.drift.annotations.ThriftField;
 import io.airlift.drift.annotations.ThriftStruct;
 import io.airlift.drift.annotations.ThriftUnion;
 import io.airlift.drift.annotations.ThriftUnionId;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Type;
